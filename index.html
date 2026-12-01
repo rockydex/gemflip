@@ -1,483 +1,536 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GemFlip — Sports Card Market Intelligence</title>
+<title>GemFlip | Sports Card Market Intelligence</title>
 <style>
-:root{--bg:#0a0d14;--panel:#111722;--line:#243044;--muted:#8e9bb0;--text:#edf3fb;--green:#4ade80;--blue:#60a5fa;--amber:#fbbf24}
+:root{
+--bg:#090e17;--panel:#121b29;--panel2:#0d1521;
+--line:#29394f;--text:#edf4ff;--muted:#94a5bb;
+--blue:#4d8df5;--green:#42df91;--red:#fb7185;--gold:#f6c75b;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 80% -10%,#1b2b43 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
-.shell{max-width:1200px;margin:auto;padding:28px 22px 55px}
-.top,.section-head,.controls,.parallel-row,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{font-size:22px;font-weight:850}
-.nav{display:flex;gap:18px;flex-wrap:wrap}
-.nav a{color:#aab7ca;text-decoration:none}
-.pill,.tag{border:1px solid #35506f;background:#13243a;color:#a9ceff;padding:5px 10px;border-radius:99px;font-size:11px}
-.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:end;margin:35px 0 24px}
-.eyebrow{color:#82b9ff;text-transform:uppercase;letter-spacing:1.7px;font-size:11px;font-weight:800}
-.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.05;margin:10px 0}
-.hero p,.muted{color:var(--muted)}
-.note,.panel,.stat,.live-result{background:linear-gradient(180deg,#131c29,#101722);border:1px solid var(--line);border-radius:15px}
-.note,.panel{padding:18px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+body{margin:0;background:var(--bg);color:var(--text);
+font:15px/1.5 Inter,Arial,sans-serif}
+.shell{max-width:1250px;margin:auto;padding:25px 20px 50px}
+header,.flex,.sectionhead,.actions,.nav{display:flex;
+align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:17px}
+.brand{font-size:25px;font-weight:900;letter-spacing:-1px}
+.brand span{color:var(--blue)}
+.nav a{color:#b7c7dc;text-decoration:none;font-size:13px}
+.hero{padding:40px 0 25px;display:grid;
+grid-template-columns:1.4fr .6fr;gap:25px;align-items:center}
+.eyebrow{color:#75aaff;font-size:11px;font-weight:800;
+letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,55px);line-height:1.08;margin:10px 0}
+h1 span{color:#71a9ff}
+p{color:var(--muted)}
+.panel,.stat,.cardresult{background:var(--panel);
+border:1px solid var(--line);border-radius:14px}
+.panel{padding:18px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat{padding:15px}
-.stat span,.stat small{display:block;color:var(--muted);font-size:12px}
-.stat b{font-size:24px}
-.section-head{margin:28px 0 12px}
-.section-head h2{font-size:19px;margin:0}
-.controls{justify-content:flex-start}
-.controls input,.field input,select{background:#0e1520;border:1px solid #29384c;border-radius:9px;color:white;padding:12px}
-.controls input{flex:1;min-width:220px}
-.btn,.action{background:#3b82f6;color:white;border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer}
-.action{background:#203550;border:1px solid #35506f;color:#cfe4ff}
+.stat small,.stat label{display:block;color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:24px;margin:3px 0}
+.sectionhead{margin:27px 0 12px}
+h2{font-size:19px;margin:0}
+h3{font-size:16px;margin:0 0 8px}
+input,select{background:var(--panel2);border:1px solid var(--line);
+border-radius:9px;color:white;padding:12px;font-size:14px;min-width:0}
+button{border:0;border-radius:9px;padding:12px 16px;
+background:var(--blue);color:white;font-weight:750;cursor:pointer}
+button.secondary{background:#233650;border:1px solid #3b5271}
+button:disabled{opacity:.5;cursor:wait}
+.searchrow{display:flex;gap:10px}
+.searchrow input{flex:1;width:100%}
 .status{font-size:12px;color:var(--muted);margin:10px 0}
 .results{display:grid;gap:10px;margin-top:12px}
-.live-result{padding:15px}
-.live-result h3{margin:0 0 4px;font-size:16px}
-.detail-grid,.price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
-.kv,.price{background:#0c1420;border:1px solid #25354a;border-radius:9px;padding:10px}
-.kv span,.price small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
-.kv b{display:block;margin-top:3px;font-size:13px;overflow-wrap:anywhere}
-.parallel-row{justify-content:flex-start;margin:12px 0}
-.parallel-row select{max-width:100%}
-.price{background:#0c2119;border-color:#24513a}
-.price strong{display:block;color:var(--green);font-size:21px}
-.sale-list{display:grid;gap:7px}
-.sale{display:flex;justify-content:space-between;gap:10px;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:12px}
-.sale small{display:block;color:var(--muted)}
-.notice{background:#2a2416;border:1px solid #574722;color:#d8bd78;border-radius:10px;padding:11px;font-size:12px;margin-top:12px}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:12px}
-th{color:var(--muted);text-transform:uppercase}
-.tablewrap{overflow-x:auto}
-.field{display:grid;gap:5px}
-.field label{color:var(--muted);font-size:12px}
+.cardresult{padding:15px}
+.cardresult h3{margin-bottom:5px}
+.small{font-size:11px;color:var(--muted)}
+.detailgrid{display:grid;grid-template-columns:repeat(3,1fr);
+gap:9px;margin:14px 0}
+.kv{background:var(--panel2);border:1px solid var(--line);
+padding:10px;border-radius:9px;min-width:0}
+.kv label{display:block;font-size:10px;color:var(--muted);
+text-transform:uppercase}
+.kv strong{display:block;overflow-wrap:anywhere;font-size:13px;margin-top:3px}
+.actions{justify-content:flex-start;margin-top:12px}
+.actions select{max-width:100%}
+.subhead{font-size:14px;font-weight:800;margin:20px 0 10px}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.price{background:#0c2119;border:1px solid #28583f;
+border-radius:10px;padding:12px}
+.price label{display:block;color:#9fc9ad;font-size:10px}
+.price strong{display:block;color:var(--green);font-size:23px}
+.price small{font-size:10px;color:var(--muted)}
+.population{display:grid;grid-template-columns:repeat(4,1fr);
+gap:10px;margin:12px 0}
+.popbox{background:var(--panel2);border:1px solid var(--line);
+border-radius:10px;padding:13px}
+.popbox label{display:block;font-size:10px;color:var(--muted);
+text-transform:uppercase}
+.popbox strong{font-size:23px;display:block}
+.gemrate{background:#0b241a;border-color:#286345}
+.gemrate strong{color:var(--green)}
+.bar{height:9px;border-radius:9px;background:#26364a;overflow:hidden;margin:10px 0}
+.bar span{height:100%;display:block;background:var(--green)}
+.sale-list{display:grid;gap:7px;margin-top:10px}
+.sale{display:grid;grid-template-columns:1fr auto auto;
+gap:12px;align-items:center;padding:10px;
+border:1px solid var(--line);border-radius:8px;font-size:12px}
+.sale a{color:#8cb6ff}
+.notice{padding:11px;border:1px solid #5a4b24;
+background:#2b2415;color:#e7cb83;border-radius:9px;
+font-size:12px;margin-top:12px}
 .calcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.result{margin-top:14px;padding:14px;background:#0c2119;border:1px solid #24513a;border-radius:10px}
-.result strong{display:block;font-size:25px;color:var(--green)}
-.foot{border-top:1px solid var(--line);margin-top:35px;padding-top:15px;color:var(--muted);font-size:12px}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.field input{width:100%}
+.calcresult{background:#0c2119;border:1px solid #286345;
+border-radius:10px;padding:15px;margin-top:15px}
+.calcresult strong{font-size:28px;color:var(--green)}
+footer{border-top:1px solid var(--line);margin-top:30px;
+padding-top:15px;color:var(--muted);font-size:11px}
 @media(max-width:760px){
 .hero{grid-template-columns:1fr}
 .stats{grid-template-columns:repeat(2,1fr)}
+.population{grid-template-columns:repeat(2,1fr)}
+.detailgrid{grid-template-columns:repeat(2,1fr)}
 .nav{display:none}
-.detail-grid,.price-grid,.calcgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:480px){
-.shell{padding:17px 12px}
-.detail-grid,.price-grid,.calcgrid{grid-template-columns:1fr}
+.shell{padding:15px 10px}
+.prices,.calcgrid{grid-template-columns:1fr}
+.searchrow{flex-direction:column}
+.sale{grid-template-columns:1fr auto}
 }
 </style>
 </head>
 <body>
 <main class="shell">
-<header class="top">
-<div class="brand">◆ GemFlip</div>
+
+<header>
+<div class="brand">◆ Gem<span>Flip</span></div>
 <nav class="nav">
-<a href="#live">Live Search</a>
+<a href="#search">Live Search</a>
 <a href="#watchlist">Watchlist</a>
-<a href="#calculator">Flip Calculator</a>
+<a href="#calculator">Grading Calculator</a>
 </nav>
-<span class="pill">FOUR SPORTS · FREE STARTER</span>
+<span class="small">SPORTS CARD MARKET INTELLIGENCE</span>
 </header>
 
 <section class="hero">
 <div>
-<div class="eyebrow">Sports card market intelligence</div>
-<h1>Know the card.<br><span style="color:#76b7ff">Know the upside.</span></h1>
-<p>Research baseball, basketball, football and soccer cards. Identify exact sets and parallels, review sales data and estimate grading outcomes.</p>
+<div class="eyebrow">Buy smarter. Grade smarter.</div>
+<h1>Find the next<br><span>Gem Flip.</span></h1>
+<p>Research baseball, basketball, football and soccer cards.
+Compare raw values, graded sales, PSA populations and potential returns.</p>
 </div>
-<aside class="note">
-<b>Built for smarter grading decisions</b>
-<p class="muted">Match the exact card and parallel before comparing raw, PSA 9 and PSA 10 outcomes.</p>
-<span class="tag">Raw → Grade → Sell</span>
-</aside>
+<div class="panel">
+<h3>Built for grading decisions</h3>
+<p>Identify exact cards, evaluate sales history and estimate
+grading outcomes before purchasing.</p>
+<strong style="color:var(--green)">Raw → Grade → Sell</strong>
+</div>
 </section>
 
 <section class="stats">
-<div class="stat"><span>Sports supported</span><b>4</b><small>Baseball · Basketball · Football · Soccer</small></div>
-<div class="stat"><span>Live catalog</span><b>Connected</b><small>CardSight via secure Worker</small></div>
-<div class="stat"><span>Sales period</span><b>90 days</b><small>When provider data is available</small></div>
-<div class="stat"><span>Pricing integrity</span><b>Separate</b><small>Auctions vs asking prices</small></div>
+<div class="stat"><label>Sports supported</label><strong>4</strong><small>Baseball, basketball, football, soccer</small></div>
+<div class="stat"><label>Live catalog</label><strong>Connected</strong><small>CardSight</small></div>
+<div class="stat"><label>Sales history</label><strong>90 days</strong><small>When available</small></div>
+<div class="stat"><label>Pricing method</label><strong>Median</strong><small>Returned transaction records</small></div>
 </section>
 
-<section id="live">
-<div class="section-head">
-<h2>Live CardSight catalog search</h2>
-<span class="muted">API key stays on Cloudflare</span>
+<section id="search">
+<div class="sectionhead">
+<h2>Live CardSight Catalog Search</h2>
+<span class="small">API key secured by Cloudflare</span>
 </div>
 <div class="panel">
-<div class="controls">
-<input id="liveQuery" placeholder="Search player, card, set or card number…">
-<button class="btn" id="searchBtn">Search catalog</button>
+<div class="searchrow">
+<input id="query" placeholder="Search player, card, set or card number">
+<button id="searchBtn">Search cards</button>
 </div>
-<div id="status" class="status">Enter a player or card name to search the live catalog.</div>
+<div id="status" class="status">Enter a player name to search the live catalog.</div>
 <div id="results" class="results"></div>
-<p class="muted" style="font-size:11px">Catalog matches identify cards. Prices and population are shown only when returned by the provider; unavailable data is not estimated.</p>
 </div>
 </section>
 
 <section id="watchlist">
-<div class="section-head">
-<h2>Sample watchlist</h2>
-<span class="muted">Illustrative examples — not live prices</span>
+<div class="sectionhead">
+<h2>Sports Watchlist</h2>
+<span class="small">Sample cards — no invented prices</span>
 </div>
 <div class="panel">
-<div class="tablewrap">
-<table>
-<thead><tr><th>Card</th><th>Sport</th><th>Raw</th><th>PSA 9</th><th>PSA 10</th></tr></thead>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:12px">
+<thead><tr style="color:var(--muted);text-align:left">
+<th style="padding:10px">CARD</th><th>SPORT</th><th>RAW</th><th>PSA 9</th><th>PSA 10</th>
+</tr></thead>
 <tbody>
-<tr><td>Shohei Ohtani · 2024 Topps #500</td><td>Baseball</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>Victor Wembanyama · 2023-24 Prizm #136</td><td>Basketball</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>Patrick Mahomes · 2017 Prizm #269</td><td>Football</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td>Lionel Messi · 2014 Prizm World Cup</td><td>Soccer</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td style="padding:10px">Shohei Ohtani · 2024 Topps #500</td><td>Baseball</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td style="padding:10px">Victor Wembanyama · 2023-24 Prizm #136</td><td>Basketball</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td style="padding:10px">Patrick Mahomes · 2017 Prizm #269</td><td>Football</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td style="padding:10px">Lionel Messi · 2014 Prizm World Cup</td><td>Soccer</td><td>—</td><td>—</td><td>—</td></tr>
 </tbody>
 </table>
 </div>
-<div class="notice">No sample dollar values are presented as real market data. Use Live Search and load sales for an exact catalog record.</div>
+<p class="small">Search the live catalog for current provider records.</p>
 </div>
 </section>
 
 <section id="calculator">
-<div class="section-head">
-<h2>Grading flip calculator</h2>
-<span class="muted">Enter your own assumptions</span>
+<div class="sectionhead">
+<h2>Grading Flip Calculator</h2>
+<span class="small">Can use prices from a selected card</span>
 </div>
 <div class="panel">
 <div class="calcgrid">
-<div class="field"><label for="rawCost">Raw purchase price ($)</label><input id="rawCost" type="number" min="0" value="35"></div>
-<div class="field"><label for="gradingCost">Grading + shipping ($)</label><input id="gradingCost" type="number" min="0" value="35"></div>
-<div class="field"><label for="psa10Value">PSA 10 sale price ($)</label><input id="psa10Value" type="number" min="0" value="200"></div>
-<div class="field"><label for="psa9Value">PSA 9 sale price ($)</label><input id="psa9Value" type="number" min="0" value="70"></div>
-<div class="field"><label for="gemRate">Estimated PSA 10 probability (%)</label><input id="gemRate" type="number" min="0" max="100" value="40"></div>
-<div class="field"><label for="fees">Selling fee (%)</label><input id="fees" type="number" min="0" max="100" value="13"></div>
+<div class="field"><label>Raw purchase price ($)</label><input id="rawCost" type="number" min="0" value="10"></div>
+<div class="field"><label>Grading and shipping ($)</label><input id="gradingCost" type="number" min="0" value="35"></div>
+<div class="field"><label>PSA 10 sale price ($)</label><input id="psa10" type="number" min="0" value="0"></div>
+<div class="field"><label>PSA 9 sale price ($)</label><input id="psa9" type="number" min="0" value="0"></div>
+<div class="field"><label>Estimated gem rate (%)</label><input id="gem" type="number" min="0" max="100" value="30"></div>
+<div class="field"><label>Selling fees (%)</label><input id="fees" type="number" min="0" max="100" value="13"></div>
 </div>
-<div class="result">
-<span>Probability-weighted estimated profit</span>
-<strong id="expectedProfit">$0.00</strong>
-<small id="outcomes" class="muted"></small>
+<div class="calcresult">
+<div class="small">Probability-weighted estimated profit</div>
+<strong id="profit">$0.00</strong>
+<div id="calcDetails" class="small"></div>
 </div>
-<p class="muted" style="font-size:11px">This is a scenario calculator, not a guarantee. It assumes outcomes are PSA 10 or PSA 9 and does not include taxes or unsold inventory risk.</p>
+<p class="small">Expected profit assumes PSA 9 or PSA 10 outcomes. It is a scenario estimate, not a guarantee. Taxes, returns and unsold inventory are excluded.</p>
 </div>
 </section>
 
-<footer class="foot">
-<span>GemFlip · Sports Card Market Intelligence</span>
-<span>Live provider data subject to availability and API plan limits.</span>
+<footer>
+<div>GemFlip · Sports Card Market Intelligence</div>
+<div>Provider data availability and coverage depend on your CardSight plan.</div>
 </footer>
 </main>
 
 <script>
 const API="https://gemflip-api.rockydex1725.workers.dev";
 const $=id=>document.getElementById(id);
-const status=$('status'),results=$('results');
+const results=$("results");
+let selectedCard=null;
+let lastSales=null;
+let lastPopulation=null;
 
-function val(o,keys){
+function first(obj,keys){
 for(const k of keys){
-if(o&&o[k]!==undefined&&o[k]!==null&&String(o[k]).trim()!=='')return o[k];
+if(obj&&obj[k]!==undefined&&obj[k]!==null&&String(obj[k]).trim()!=="")return obj[k];
 }
-return '';
+return "";
 }
-
-function arrayFrom(data){
-if(Array.isArray(data))return data;
-for(const k of ['cards','results','items','data','records','matches']){
-const v=data?.[k];
-if(Array.isArray(v))return v;
-if(v&&typeof v==='object'){
-for(const n of ['cards','results','items','records','matches']){
-if(Array.isArray(v[n]))return v[n];
+function money(n){
+const v=Number(n);
+return Number.isFinite(v)?v.toLocaleString("en-US",{style:"currency",currency:"USD"}):"—";
 }
+function num(n){
+if(n===null||n===undefined||n==="")return null;
+const v=Number(n);
+return Number.isFinite(v)?v:null;
 }
-}
-return [];
-}
-
-function addText(parent,tag,text,cls){
-const e=document.createElement(tag);
-e.textContent=text;
-if(cls)e.className=cls;
-parent.append(e);
-return e;
-}
-
-function money(v){
-const n=Number(v);
-return Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}):'—';
-}
-
-function records(node){
-if(Array.isArray(node))return node;
-if(Array.isArray(node?.records))return node.records;
-return [];
-}
-
-function median(a){
-a=a.map(Number).filter(n=>Number.isFinite(n)&&n>0).sort((x,y)=>x-y);
+function median(values){
+const a=values.map(num).filter(v=>v!==null&&v>0).sort((x,y)=>x-y);
 if(!a.length)return null;
 const m=Math.floor(a.length/2);
 return a.length%2?a[m]:(a[m-1]+a[m])/2;
 }
-
-async function searchCatalog(){
-const q=$('liveQuery').value.trim();
-if(q.length<2){status.textContent='Enter at least two characters.';return;}
-status.textContent='Searching CardSight…';
+function node(tag,text,cls){
+const e=document.createElement(tag);
+e.textContent=text;
+if(cls)e.className=cls;
+return e;
+}
+function setStatus(t){$("status").textContent=t}
+async function api(path){
+const r=await fetch(API+path,{headers:{Accept:"application/json"}});
+const text=await r.text();
+let data;
+try{data=JSON.parse(text)}catch{throw Error("The provider returned an unreadable response.")}
+if(!r.ok)throw Error(data.error||("Request failed: "+r.status));
+return data;
+}
+function list(data){
+if(Array.isArray(data))return data;
+for(const k of ["cards","results","items","records","matches"]){
+if(Array.isArray(data?.[k]))return data[k];
+}
+for(const k of ["data","result"]){
+if(data?.[k]&&typeof data[k]==="object"){
+const found=list(data[k]);
+if(found.length)return found;
+}
+}
+return [];
+}
+async function search(){
+const q=$("query").value.trim();
+if(q.length<2){setStatus("Enter at least two characters.");return}
+$("searchBtn").disabled=true;
+setStatus("Searching CardSight...");
 results.replaceChildren();
-
 try{
-const r=await fetch(`${API}/api/search?q=${encodeURIComponent(q)}&take=20`);
-const data=await r.json();
-if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);
-
-const cards=arrayFrom(data);
-if(!cards.length){
-status.textContent='No card results were returned. Try a different search.';
-return;
-}
-
-status.textContent=`${cards.length} catalog results returned.`;
-
+const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=20");
+const cards=list(data);
+if(!cards.length){setStatus("No catalog matches returned.");return}
+setStatus(cards.length+" catalog results returned.");
 cards.slice(0,20).forEach(c=>{
-const id=val(c,['id','card_id','uuid']);
-const card=document.createElement('article');
-card.className='live-result';
-const name=val(c,['name','title','card_name','player_name'])||'Card record';
-const year=val(c,['releaseYear','release_year','year']);
-const release=val(c,['releaseName','release_name','set_name','set']);
-
-const number=val(c,['number','card_number','card_no']);
-addText(card,'h3',[year,name].filter(Boolean).join(' · '));
-addText(card,'div',[release,number?'#'+number:''].filter(Boolean).join(' · ')||'Catalog match','muted');
-
+const id=first(c,["id","card_id","uuid"]);
+const item=node("article","","cardresult");
+const name=first(c,["name","title","card_name","player_name"])||"Card record";
+const year=first(c,["releaseYear","release_year","year"]);
+const release=first(c,["releaseName","release_name","set_name"]);
+const number=first(c,["number","card_number"]);
+item.append(node("h3",[year,name].filter(Boolean).join(" · ")));
+item.append(node("div",[release,number?"#"+number:""].filter(Boolean).join(" · ")||"Catalog match","small"));
 if(id){
-const b=addText(card,'button','Load card details','action');
-b.type='button';
+const b=node("button","Load card details","secondary");
 b.onclick=()=>loadCard(id);
+item.append(b);
 }
-results.append(card);
+results.append(item);
 });
-}catch(e){
-status.textContent=`Search failed: ${e.message}. Check the Cloudflare Worker and CardSight API access.`;
+}catch(e){setStatus("Search error: "+e.message)}
+finally{$("searchBtn").disabled=false}
 }
+function getCard(data){
+return data.card||data.data?.card||data.data||data;
 }
-
-function showCard(data){
-const c=data.card||data.data?.card||data.data||data;
-const parallels=Array.isArray(c.parallels)?c.parallels:(Array.isArray(c.data?.parallels)?c.data.parallels:[]);
-const box=document.createElement('article');
-box.className='live-result';
-
-const title=[val(c,['releaseYear','year']),val(c,['name','player_name'])].filter(Boolean).join(' · ')||'Card details';
-addText(box,'h3',title);
-
-const grid=document.createElement('div');
-grid.className='detail-grid';
-
-const fields=[
-['Player',val(c,['name','player_name'])],
-['Year',val(c,['releaseYear','year'])],
-['Release',val(c,['releaseName','release_name'])],
-['Set',val(c,['setName','set_name'])],
-['Card number',val(c,['number','card_number'])],
-['Available parallels',parallels.length||c.parallelCount||'Not listed']
-];
-
-fields.forEach(([k,v])=>{
-const d=document.createElement('div');
-d.className='kv';
-addText(d,'span',k);
-addText(d,'b',String(v||'—'));
-grid.append(d);
-});
-
-box.append(grid);
-
-const row=document.createElement('div');
-row.className='parallel-row';
-addText(row,'label','Select parallel:');
-
-const select=document.createElement('select');
-const base=document.createElement('option');
-base.value='';
-base.textContent='Base / all parallel sales';
+function makeField(parent,label,value){
+const d=node("div","","kv");
+d.append(node("label",label),node("strong",String(value||"Unavailable")));
+parent.append(d);
+}
+function showCard(c){
+selectedCard=c;
+lastSales=null;
+lastPopulation=null;
+const id=first(c,["id","card_id"]);
+const parallels=Array.isArray(c.parallels)?c.parallels:[];
+const item=node("article","","cardresult");
+const name=first(c,["name","player_name"])||"Card details";
+const year=first(c,["releaseYear","release_year","year"]);
+item.append(node("h3",[year,name].filter(Boolean).join(" · ")));
+const grid=node("div","","detailgrid");
+makeField(grid,"Player",name);
+makeField(grid,"Year",year);
+makeField(grid,"Release",first(c,["releaseName","release_name"]));
+makeField(grid,"Set",first(c,["setName","set_name"]));
+makeField(grid,"Card number",first(c,["number","card_number"]));
+makeField(grid,"Available parallels",parallels.length||c.parallelCount||"Not listed");
+item.append(grid);
+const actions=node("div","","actions");
+actions.append(node("label","Select parallel:"));
+const select=document.createElement("select");
+const base=document.createElement("option");
+base.value="";
+base.textContent="Base / all parallel sales";
 select.append(base);
-
 parallels.forEach(p=>{
-const o=document.createElement('option');
-o.value=p.id||'';
-o.textContent=(p.name||'Parallel')+(p.numberedTo?` /${p.numberedTo}`:'');
+const o=document.createElement("option");
+o.value=p.id||"";
+o.textContent=(p.name||"Parallel")+(p.numberedTo?" /"+p.numberedTo:"");
 select.append(o);
 });
-
-row.append(select);
-
-const sales=addText(row,'button','Load 90-day auction sales','action');
-sales.onclick=()=>loadPricing(c.id,select.value,box);
-
-const pop=addText(row,'button','Load population','action');
-pop.onclick=()=>loadPopulation(c.id,box);
-
-box.append(row);
-results.prepend(box);
-status.textContent='Card details loaded. Choose a parallel and request sales or population.';
+actions.append(select);
+const sales=node("button","Load 90-day auction sales","secondary");
+sales.onclick=()=>loadPricing(id,select.value,item);
+const pop=node("button","Load population","secondary");
+pop.onclick=()=>loadPopulation(id,item);
+actions.append(sales,pop);
+item.append(actions);
+results.prepend(item);
+setStatus("Card details loaded. Choose a parallel or load population.");
 }
-
 async function loadCard(id){
-status.textContent='Loading card details…';
+setStatus("Loading exact card record...");
 try{
-const r=await fetch(`${API}/api/card/${encodeURIComponent(id)}`);
-const data=await r.json();
-if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);
-showCard(data);
-}catch(e){
-status.textContent=`Card details failed: ${e.message}`;
+const data=await api("/api/card/"+encodeURIComponent(id));
+showCard(getCard(data));
+}catch(e){setStatus("Card details error: "+e.message)}
 }
-}
-
-function gradeLists(data){
+function gradeGroups(data){
 const source=data.graded||data.data?.graded||[];
 const companies=Array.isArray(source)?source:(source.companies||[]);
 const out={9:[],10:[]};
-
-for(const company of companies){
-const cname=String(company.company_name||company.company||company.name||'').toLowerCase();
-if(!cname.includes('psa'))continue;
-
-for(const g of(company.grades||[])){
-const grade=String(g.grade_value??g.grade??g.name??'');
-if(grade==='9'||grade==='9.0')out[9].push(...records(g));
-if(grade==='10'||grade==='10.0')out[10].push(...records(g));
-}
-}
+companies.forEach(company=>{
+const name=String(company.company_name||company.company||company.name||"").toLowerCase();
+if(!name.includes("psa"))return;
+(company.grades||[]).forEach(g=>{
+const grade=String(g.grade_value??g.grade??g.name??"");
+if(grade==="9"||grade==="9.0")out[9].push(...(g.records||[]));
+if(grade==="10"||grade==="10.0")out[10].push(...(g.records||[]));
+});
+});
 return out;
 }
-
 function showSales(parent,label,items){
-const wrap=document.createElement('div');
-addText(wrap,'h4',`${label} · ${items.length} records`);
-
-items.slice(0,6).forEach(s=>{
-const row=document.createElement('div');
-row.className='sale';
-
-const left=document.createElement('div');
-left.textContent=s.title||'Completed auction';
-addText(left,'small',[s.date,s.source].filter(Boolean).join(' · '));
-
-row.append(left,addText(row,'b',money(s.price)));
-
+parent.append(node("div",label+" · "+items.length+" records","subhead"));
+const wrap=node("div","","sale-list");
+items.slice(0,8).forEach(s=>{
+const row=node("div","","sale");
+const title=first(s,["title","description","name"])||"Completed auction";
+const date=first(s,["date","sold_at","end_time"]);
+const source=first(s,["source","marketplace"])||"";
+const left=document.createElement("div");
+left.append(node("div",title),node("div",[date,source].filter(Boolean).join(" · "),"small"));
+row.append(left,node("strong",money(s.price)));
 if(s.url){
-const a=document.createElement('a');
-a.href=s.url;
-a.target='_blank';
-a.rel='noopener';
-a.textContent='Source';
+const a=node("a","Source");
+a.href=s.url;a.target="_blank";a.rel="noopener";
 row.append(a);
-}
+}else row.append(node("span",""));
 wrap.append(row);
 });
 parent.append(wrap);
 }
-
-async function loadPricing(id,parallelId,box){
-const area=document.createElement('div');
-area.className='pricing-output';
-box.append(area);
-area.textContent='Loading 90-day auction data…';
-
+function applyPrices(prices){
+if(prices.raw!==null)$("rawCost").value=prices.raw.toFixed(2);
+if(prices.psa9!==null)$("psa9").value=prices.psa9.toFixed(2);
+if(prices.psa10!==null)$("psa10").value=prices.psa10.toFixed(2);
+calc();
+}
+async function loadPricing(id,parallel,item){
+if(!id)return;
+const area=node("div","","pricing-output");
+item.append(area);
+area.textContent="Loading 90-day completed auction data...";
 try{
-const q=new URLSearchParams({period:'3m',listing_type:'auction'});
-if(parallelId)q.set('parallel_id',parallelId);
-
-const r=await fetch(`${API}/api/pricing/${encodeURIComponent(id)}?${q}`);
-const data=await r.json();
-if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);
-
+const q=new URLSearchParams({period:"3m",listing_type:"auction"});
+if(parallel)q.set("parallel_id",parallel);
+const data=await api("/api/pricing/"+encodeURIComponent(id)+"?"+q);
+lastSales=data;
+const raw=data.raw||data.data?.raw||[];
+const rawItems=Array.isArray(raw)?raw:(raw.records||[]);
+const graded=gradeGroups(data);
+const groups=[["Raw",rawItems],["PSA 9",graded[9]],["PSA 10",graded[10]]];
+const prices={
+raw:median(rawItems.map(x=>x.price)),
+psa9:median(graded[9].map(x=>x.price)),
+psa10:median(graded[10].map(x=>x.price))
+};
 area.replaceChildren();
-
-const raw=records(data.raw||data.data?.raw);
-const graded=gradeLists(data);
-const groups=[['Raw',raw],['PSA 9',graded[9]],['PSA 10',graded[10]]];
-
-const grid=document.createElement('div');
-grid.className='price-grid';
-
+const grid=node("div","","prices");
 groups.forEach(([label,items])=>{
-const p=document.createElement('div');
-p.className='price';
-addText(p,'small',`${label} · ${items.length} sales`);
+const p=node("div","","price");
+p.append(node("label",label+" · "+items.length+" sales"));
 const m=median(items.map(x=>x.price));
-addText(p,'strong',m===null?'No sales':money(m));
-addText(p,'small',m===null?'No auction data':'90-day median');
+p.append(node("strong",m===null?"No sales":money(m)));
+p.append(node("small","90-day median"));
 grid.append(p);
 });
-
 area.append(grid);
 groups.forEach(([label,items])=>showSales(area,label,items));
-
-if(!raw.length&&!graded[9].length&&!graded[10].length){
-addText(area,'p','No completed auction records returned for this exact card/parallel and period.','muted');
+if(!rawItems.length&&!graded[9].length&&!graded[10].length)
+area.append(node("p","No completed auction records returned for this exact card and period.","small"));
+area.append(node("p","Auction transactions only. Fixed-price asking listings are excluded.","small"));
+applyPrices(prices);
+area.append(node("p","Available median prices have been copied into the grading calculator below.","small"));
+}catch(e){area.textContent="Pricing request failed: "+e.message}
 }
-
-addText(area,'p','Auction records only. Fixed-price listings are asking prices, not completed sales.','muted');
-
-}catch(e){
-area.textContent=`Sales request failed: ${e.message}`;
+function findCardGroup(data){
+const roots=[data?.base,data?.data?.base,data];
+const seen=new Set();
+function walk(value,depth){
+if(!value||typeof value!=="object"||depth>12||seen.has(value))return null;
+seen.add(value);
+if(!Array.isArray(value)&&String(value.name||"").toLowerCase()==="card"&&Array.isArray(value.grades))return value;
+if(Array.isArray(value)){
+for(const child of value){const found=walk(child,depth+1);if(found)return found}
+}else{
+for(const [key,child] of Object.entries(value)){
+if(key==="grading_types"||key==="gradingTypes"||key==="grades"||key==="grading_companies"||key==="grading_companies"){
+const found=walk(child,depth+1);if(found)return found;
 }
 }
-
-async function loadPopulation(id,box){
-const area=document.createElement('div');
-area.className='population-output';
-box.append(area);
-area.textContent='Loading population report…';
-
+for(const child of Object.values(value)){const found=walk(child,depth+1);if(found)return found}
+}
+return null;
+}
+for(const root of roots){const found=walk(root,0);if(found)return found}
+return null;
+}
+function gradePopulation(group,wanted){
+if(!group||!Array.isArray(group.grades))return null;
+const row=group.grades.find(g=>String(g.grade)===String(wanted));
+return row?num(row.population):null;
+}
+function showPopulation(data,item){
+const group=findCardGroup(data);
+const total=num(group?.total_population);
+const psa9=gradePopulation(group,"9");
+const psa10=gradePopulation(group,"10");
+const gem=(total!==null&&total>0&&psa10!==null)?psa10/total*100:null;
+const area=node("div","","population-output");
+area.append(node("div","PSA Population Intelligence","subhead"));
+const grid=node("div","","population");
+const values=[
+["Total PSA population",total],
+["PSA 9 population",psa9],
+["PSA 10 population",psa10]
+];
+values.forEach(([label,value])=>{
+const box=node("div","","popbox");
+box.append(node("label",label));
+box.append(node("strong",value===null?"Unavailable":value.toLocaleString()));
+grid.append(box);
+});
+const rate=node("div","","popbox gemrate");
+rate.append(node("label","PSA 10 gem rate"));
+rate.append(node("strong",gem===null?"Unavailable":gem.toFixed(2)+"%"));
+grid.append(rate);
+area.append(grid);
+if(gem!==null){
+const bar=node("div","","bar");
+const fill=document.createElement("span");
+fill.style.width=Math.min(100,gem)+"%";
+bar.append(fill);
+area.append(bar);
+}
+if(!group){
+area.append(node("p","A separate base-card population group was not found. No gem rate was calculated.","notice"));
+}else if(psa9===null){
+area.append(node("p","The provider's base-card group did not include a readable PSA 9 count. The count is shown as unavailable, not zero.","notice"));
+}
+if(total!==null&&psa10!==null){
+area.append(node("p","Gem rate calculated as PSA 10 population divided by total population for the base-card group.","small"));
+}
+return area;
+}
+async function loadPopulation(id,item){
+if(!id)return;
+const area=node("div","","population-output");
+item.append(area);
+area.textContent="Loading PSA population report...";
 try{
-const r=await fetch(`${API}/api/population/${encodeURIComponent(id)}`);
-const data=await r.json();
-if(!r.ok)throw Error(data.error||`Request failed (${r.status})`);
-
-area.replaceChildren();
-addText(area,'h4','Population report received');
-
-const pre=document.createElement('pre');
-pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;background:#0b111a;padding:12px;border-radius:9px;font-size:11px;color:#b8c7d9';
-pre.textContent=JSON.stringify(data,null,2).slice(0,5000);
-area.append(pre);
-
-}catch(e){
-area.textContent=`Population request failed: ${e.message}`;
+const data=await api("/api/population/"+encodeURIComponent(id));
+lastPopulation=data;
+area.replaceWith(showPopulation(data,item));
+}catch(e){area.textContent="Population request failed: "+e.message}
 }
-}
-
-$('searchBtn').addEventListener('click',searchCatalog);
-$('liveQuery').addEventListener('keydown',e=>{
-if(e.key==='Enter')searchCatalog();
-});
-
 function calc(){
-const raw=+$('rawCost').value||0;
-const grading=+$('gradingCost').value||0;
-const p10=+$('psa10Value').value||0;
-const p9=+$('psa9Value').value||0;
-const gem=Math.max(0,Math.min(100,+$('gemRate').value||0))/100;
-const fee=Math.max(0,Math.min(100,+$('fees').value||0))/100;
-
+const raw=+$("rawCost").value||0;
+const grading=+$("gradingCost").value||0;
+const p10=+$("psa10").value||0;
+const p9=+$("psa9").value||0;
+const gem=Math.max(0,Math.min(100,+$("gem").value||0))/100;
+const fee=Math.max(0,Math.min(100,+$("fees").value||0))/100;
 const cost=raw+grading;
-const n10=p10*(1-fee)-cost;
-const n9=p9*(1-fee)-cost;
-const expected=gem*n10+(1-gem)*n9;
-
-$('expectedProfit').textContent=money(expected);
-$('outcomes').textContent=`PSA 10 net: ${money(n10)} · PSA 9 net: ${money(n9)} · Expected ROI: ${cost?((expected/cost)*100).toFixed(1)+'%':'—'}`;
-$('expectedProfit').style.color=expected>=0?'var(--green)':'#fb7185';
+const net10=p10*(1-fee)-cost;
+const net9=p9*(1-fee)-cost;
+const expected=gem*net10+(1-gem)*net9;
+$("profit").textContent=money(expected);
+$("profit").style.color=expected>=0?"var(--green)":"var(--red)";
+$("calcDetails").textContent="PSA 10 net: "+money(net10)+" · PSA 9 net: "+money(net9)+" · Expected ROI: "+(cost?(expected/cost*100).toFixed(1)+"%":"Unavailable");
 }
-
-['rawCost','gradingCost','psa10Value','psa9Value','gemRate','fees'].forEach(id=>{
-$(id).addEventListener('input',calc);
-});
+$("searchBtn").addEventListener("click",search);
+$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+["rawCost","gradingCost","psa10","psa9","gem","fees"].forEach(id=>$(id).addEventListener("input",calc));
 calc();
 </script>
 </body>
