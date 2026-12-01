@@ -6,11 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GemFlip | Sports Card Market Intelligence</title>
 <style>
-:root{--bg:#090e17;--panel:#121b29;--panel2:#0d1521;--line:#29394f;--text:#edf4ff;--muted:#94a5bb;--blue:#4d8df5;--green:#42df91;--red:#fb7185}
+:root{
+--bg:#090e17;--panel:#121b29;--panel2:#0d1521;
+--line:#29394f;--text:#edf4ff;--muted:#94a5bb;
+--blue:#4d8df5;--green:#42df91;--red:#fb7185;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
 .shell{max-width:1250px;margin:auto;padding:25px 20px 50px}
-header,.flex,.sectionhead,.actions,.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,.nav,.sectionhead,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{border-bottom:1px solid var(--line);padding-bottom:17px}
 .brand{font-size:25px;font-weight:900;letter-spacing:-1px}
 .brand span{color:var(--blue)}
@@ -29,24 +33,33 @@ p{color:var(--muted)}
 .sectionhead{margin:27px 0 12px}
 h2{font-size:19px;margin:0}
 h3{font-size:16px;margin:0 0 8px}
-input,select{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:white;padding:12px;font-size:14px;min-width:0}
+input,select{
+background:var(--panel2);border:1px solid var(--line);
+border-radius:9px;color:white;padding:12px;font-size:14px;min-width:0
+}
 input::placeholder{color:#8192a9}
 button{border:0;border-radius:9px;padding:12px 16px;background:var(--blue);color:white;font-weight:750;cursor:pointer}
 button.secondary{background:#233650;border:1px solid #3b5271}
 button:disabled{opacity:.5;cursor:wait}
 .searchrow{display:flex;gap:10px}
-.searchrow input{flex:1;width:100%}
-.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
-.filters select,.filters input{width:100%}
-.filterlabel{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-.filter-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.status{font-size:12px;color:var(--muted);margin:10px 0}
+.searchrow input{flex:1;width:100%;font-size:16px}
+.searchhint{font-size:11px;color:var(--muted);margin-top:8px}
+.status{font-size:12px;color:var(--muted);margin:12px 0}
 .results{display:grid;gap:10px;margin-top:12px}
-.cardresult{padding:12px}
-.cardresult-row{display:flex;align-items:center;gap:14px}
-.cardthumb{width:82px;height:112px;object-fit:contain;background:#0d1521;border:1px solid var(--line);border-radius:7px;flex-shrink:0}
+.cardresult{padding:13px}
+.cardresult-row{display:flex;align-items:center;gap:15px}
+.cardthumb{
+width:92px;height:125px;object-fit:contain;
+background:#0d1521;border:1px solid var(--line);
+border-radius:7px;flex-shrink:0
+}
 .cardinfo{flex:1;min-width:0}
 .cardresult h3{margin-bottom:5px}
+.cardmeta{font-size:12px;color:#c1d0e3;margin:4px 0}
+.cardtags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:10px;padding:4px 7px;border:1px solid #3b5271;border-radius:6px;color:#a9c7f7}
+.tag.green{color:var(--green);border-color:#286345}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
 .small{font-size:11px;color:var(--muted)}
 .detailgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
 .kv{background:var(--panel2);border:1px solid var(--line);padding:10px;border-radius:9px;min-width:0}
@@ -83,7 +96,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 .stats{grid-template-columns:repeat(2,1fr)}
 .population{grid-template-columns:repeat(2,1fr)}
 .detailgrid{grid-template-columns:repeat(2,1fr)}
-.filters{grid-template-columns:repeat(2,1fr)}
 .nav{display:none}
 }
 @media(max-width:480px){
@@ -91,8 +103,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 .prices,.calcgrid{grid-template-columns:1fr}
 .searchrow{flex-direction:column}
 .sale{grid-template-columns:1fr auto}
-.cardthumb{width:68px;height:96px}
-.filters{grid-template-columns:1fr 1fr}
+.cardthumb{width:75px;height:105px}
 }
 </style>
 </head>
@@ -132,55 +143,18 @@ Compare raw values, graded sales, PSA populations and potential returns.</p>
 
 <section id="search">
 <div class="sectionhead">
-<h2>Visual Card Search</h2>
-<span class="small">API key secured by Cloudflare</span>
+<h2>Universal Card Search</h2>
+<span class="small">CardSight live catalog</span>
 </div>
 <div class="panel">
 <div class="searchrow">
-<input id="query" placeholder="Search player, card, set or card number">
+<input id="query" placeholder="Try: 2024 Topps Chrome Shohei Ohtani #500">
 <button id="searchBtn">Search cards</button>
 </div>
-
-<div class="filters">
-<div>
-<label class="filterlabel" for="sport">Sport</label>
-<select id="sport">
-<option value="">All sports</option>
-<option value="baseball">Baseball</option>
-<option value="basketball">Basketball</option>
-<option value="football">Football</option>
-<option value="soccer">Soccer</option>
-</select>
+<div class="searchhint">
+Search by player, year, manufacturer, set, card number or a combination. Example: 2023 Bowman Chrome Victor Wembanyama.
 </div>
-<div>
-<label class="filterlabel" for="manufacturer">Manufacturer</label>
-<select id="manufacturer">
-<option value="">All manufacturers</option>
-<option value="Topps">Topps</option>
-<option value="Bowman">Bowman</option>
-<option value="Panini">Panini</option>
-<option value="Upper Deck">Upper Deck</option>
-<option value="Donruss">Donruss</option>
-<option value="Fleer">Fleer</option>
-<option value="Leaf">Leaf</option>
-<option value="Score">Score</option>
-</select>
-</div>
-<div>
-<label class="filterlabel" for="year">Year</label>
-<input id="year" type="number" min="1900" max="2100" placeholder="Any year">
-</div>
-<div>
-<label class="filterlabel" for="setFilter">Set / product</label>
-<input id="setFilter" placeholder="Chrome, Update, Prizm...">
-</div>
-</div>
-
-<div class="filter-actions">
-<button id="clearFilters" class="secondary" type="button">Clear filters</button>
-</div>
-
-<div id="status" class="status">Enter a player name to search the live catalog.</div>
+<div id="status" class="status">Enter a search to explore matching cards.</div>
 <div id="results" class="results"></div>
 </div>
 </section>
@@ -211,7 +185,7 @@ Compare raw values, graded sales, PSA populations and potential returns.</p>
 <section id="calculator">
 <div class="sectionhead">
 <h2>Grading Flip Calculator</h2>
-<span class="small">Can use prices from a selected card</span>
+<span class="small">Use prices from a selected card</span>
 </div>
 <div class="panel">
 <div class="calcgrid">
@@ -303,7 +277,7 @@ if(found.length)return found;
 return [];
 }
 
-/* CARD IMAGES */
+/* CARD IMAGE HANDLING */
 
 function extractCardImage(payload){
 if(!payload)return "";
@@ -386,16 +360,7 @@ if(imageObserver)imageObserver.observe(img);
 else loadCardImage(id,img);
 }
 
-/* FILTERED SEARCH */
-
-function getSearchFilters(){
-return {
-sport:$("sport").value,
-manufacturer:$("manufacturer").value,
-year:$("year").value.trim(),
-set:$("setFilter").value.trim().toLowerCase()
-};
-}
+/* CARD SEARCH */
 
 async function search(){
 const q=$("query").value.trim();
@@ -405,34 +370,19 @@ return;
 }
 
 $("searchBtn").disabled=true;
-setStatus("Searching CardSight...");
+setStatus("Searching the live card catalog...");
 results.replaceChildren();
 
 try{
-const filters=getSearchFilters();
-const params=new URLSearchParams({q,take:"30"});
-
-if(filters.sport)params.set("segment",filters.sport);
-if(filters.manufacturer)params.set("manufacturer",filters.manufacturer);
-if(filters.year)params.set("year",filters.year);
-
-const data=await api("/api/search?"+params.toString());
-let cards=list(data);
-
-if(filters.set){
-cards=cards.filter(c=>{
-const release=String(first(c,["releaseName","release_name","set_name","setName"])).toLowerCase();
-const name=String(first(c,["name","title","card_name"])).toLowerCase();
-return release.includes(filters.set)||name.includes(filters.set);
-});
-}
+const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
+const cards=list(data);
 
 if(!cards.length){
-setStatus("No matching cards returned. Try removing a filter.");
+setStatus("No catalog matches returned. Try a broader search.");
 return;
 }
 
-setStatus(cards.length+" matching catalog results returned.");
+setStatus(cards.length+" catalog results returned. Showing matching cards.");
 
 cards.slice(0,30).forEach(c=>{
 const id=first(c,["id","card_id","uuid"]);
@@ -442,9 +392,12 @@ const info=node("div","","cardinfo");
 
 const name=first(c,["name","title","card_name","player_name"])||"Card record";
 const year=first(c,["releaseYear","release_year","year"]);
-const release=first(c,["releaseName","release_name","set_name","setName"]);
-const number=first(c,["number","card_number"]);
-const manufacturer=first(c,["manufacturer","manufacturer_name"]);
+const release=first(c,["releaseName","release_name","set_name","setName","set"]);
+const number=first(c,["number","card_number","cardNumber"]);
+const manufacturer=first(c,["manufacturer","manufacturer_name","brand"]);
+const sport=first(c,["segment","sport","category"]);
+const parallels=Array.isArray(c.parallels)?c.parallels:[];
+const parallelCount=first(c,["parallelCount","parallel_count"]);
 
 const img=document.createElement("img");
 img.className="cardthumb";
@@ -453,12 +406,27 @@ img.loading="lazy";
 row.append(img);
 
 info.append(node("h3",[year,name].filter(Boolean).join(" · ")));
-info.append(node("div",[manufacturer,release,number?"#"+number:""].filter(Boolean).join(" · ")||"Catalog match","small"));
+
+const metaParts=[];
+if(manufacturer)metaParts.push(manufacturer);
+if(release)metaParts.push(release);
+if(number)metaParts.push("Card #"+number);
+info.append(node("div",metaParts.join(" · ")||"Catalog match","cardmeta"));
+
+const tags=node("div","","cardtags");
+if(sport)tags.append(node("span",String(sport),"tag"));
+if(parallels.length||parallelCount){
+tags.append(node("span",(parallels.length||parallelCount)+" parallels available","tag green"));
+}
+if(!tags.childElementCount)tags.append(node("span","Catalog result","tag"));
+info.append(tags);
 
 if(id){
+const actions=node("div","","card-actions");
 const b=node("button","Load card details","secondary");
 b.onclick=()=>loadCard(id);
-info.append(b);
+actions.append(b);
+info.append(actions);
 queueCardImage(img,id);
 }else{
 img.alt="No card image available";
@@ -490,24 +458,28 @@ function showCard(c){
 selectedCard=c;
 lastSales=null;
 lastPopulation=null;
+
 const id=first(c,["id","card_id"]);
 const parallels=Array.isArray(c.parallels)?c.parallels:[];
 const item=node("article","","cardresult");
 const name=first(c,["name","player_name"])||"Card details";
 const year=first(c,["releaseYear","release_year","year"]);
+
 item.append(node("h3",[year,name].filter(Boolean).join(" · ")));
 
 const grid=node("div","","detailgrid");
 makeField(grid,"Player",name);
 makeField(grid,"Year",year);
+makeField(grid,"Manufacturer",first(c,["manufacturer","manufacturer_name","brand"]));
 makeField(grid,"Release",first(c,["releaseName","release_name"]));
-makeField(grid,"Set",first(c,["setName","set_name"]));
+makeField(grid,"Set",first(c,["setName","set_name","set"]));
 makeField(grid,"Card number",first(c,["number","card_number"]));
 makeField(grid,"Available parallels",parallels.length||c.parallelCount||"Not listed");
 item.append(grid);
 
 const actions=node("div","","actions");
 actions.append(node("label","Select parallel:"));
+
 const select=document.createElement("select");
 const base=document.createElement("option");
 base.value="";
@@ -522,10 +494,13 @@ select.append(o);
 });
 
 actions.append(select);
+
 const sales=node("button","Load 90-day auction sales","secondary");
 sales.onclick=()=>loadPricing(id,select.value,item);
+
 const pop=node("button","Load population","secondary");
 pop.onclick=()=>loadPopulation(id,item);
+
 actions.append(sales,pop);
 item.append(actions);
 results.prepend(item);
@@ -546,9 +521,11 @@ function gradeGroups(data){
 const source=data.graded||data.data?.graded||[];
 const companies=Array.isArray(source)?source:(source.companies||[]);
 const out={9:[],10:[]};
+
 companies.forEach(company=>{
 const name=String(company.company_name||company.company||company.name||"").toLowerCase();
 if(!name.includes("psa"))return;
+
 (company.grades||[]).forEach(g=>{
 const grade=String(g.grade_value??g.grade??g.name??"");
 if(grade==="9"||grade==="9.0")out[9].push(...(g.records||[]));
@@ -561,6 +538,7 @@ return out;
 function showSales(parent,label,items){
 parent.append(node("div",label+" · "+items.length+" records","subhead"));
 const wrap=node("div","","sale-list");
+
 items.slice(0,8).forEach(s=>{
 const row=node("div","","sale");
 const title=first(s,["title","description","name"])||"Completed auction";
@@ -569,11 +547,15 @@ const source=first(s,["source","marketplace"])||"";
 const left=document.createElement("div");
 left.append(node("div",title),node("div",[date,source].filter(Boolean).join(" · "),"small"));
 row.append(left,node("strong",money(s.price)));
+
 if(s.url){
 const a=node("a","Source");
-a.href=s.url;a.target="_blank";a.rel="noopener";
+a.href=s.url;
+a.target="_blank";
+a.rel="noopener";
 row.append(a);
 }else row.append(node("span",""));
+
 wrap.append(row);
 });
 parent.append(wrap);
@@ -588,25 +570,32 @@ calc();
 
 async function loadPricing(id,parallel,item){
 if(!id)return;
+
 const area=node("div","","pricing-output");
 item.append(area);
 area.textContent="Loading 90-day completed auction data...";
+
 try{
 const q=new URLSearchParams({period:"3m",listing_type:"auction"});
 if(parallel)q.set("parallel_id",parallel);
+
 const data=await api("/api/pricing/"+encodeURIComponent(id)+"?"+q);
 lastSales=data;
+
 const raw=data.raw||data.data?.raw||[];
 const rawItems=Array.isArray(raw)?raw:(raw.records||[]);
 const graded=gradeGroups(data);
 const groups=[["Raw",rawItems],["PSA 9",graded[9]],["PSA 10",graded[10]]];
+
 const prices={
 raw:median(rawItems.map(x=>x.price)),
 psa9:median(graded[9].map(x=>x.price)),
 psa10:median(graded[10].map(x=>x.price))
 };
+
 area.replaceChildren();
 const grid=node("div","","prices");
+
 groups.forEach(([label,items])=>{
 const p=node("div","","price");
 p.append(node("label",label+" · "+items.length+" sales"));
@@ -615,14 +604,18 @@ p.append(node("strong",m===null?"No sales":money(m)));
 p.append(node("small","90-day median"));
 grid.append(p);
 });
+
 area.append(grid);
 groups.forEach(([label,items])=>showSales(area,label,items));
+
 if(!rawItems.length&&!graded[9].length&&!graded[10].length){
 area.append(node("p","No completed auction records returned for this exact card and period.","small"));
 }
+
 area.append(node("p","Auction transactions only. Fixed-price asking listings are excluded.","small"));
 applyPrices(prices);
 area.append(node("p","Available median prices have been copied into the grading calculator below.","small"));
+
 }catch(e){
 area.textContent="Pricing request failed: "+e.message;
 }
@@ -631,25 +624,37 @@ area.textContent="Pricing request failed: "+e.message;
 function findCardGroup(data){
 const roots=[data?.base,data?.data?.base,data];
 const seen=new Set();
+
 function walk(value,depth){
 if(!value||typeof value!=="object"||depth>12||seen.has(value))return null;
 seen.add(value);
+
 if(!Array.isArray(value)&&String(value.name||"").toLowerCase()==="card"&&Array.isArray(value.grades))return value;
+
 if(Array.isArray(value)){
-for(const child of value){const found=walk(child,depth+1);if(found)return found;}
+for(const child of value){
+const found=walk(child,depth+1);
+if(found)return found;
+}
 }else{
 for(const [key,child] of Object.entries(value)){
 if(["grading_types","gradingTypes","grades","grading_companies"].includes(key)){
-const found=walk(child,depth+1);if(found)return found;
+const found=walk(child,depth+1);
+if(found)return found;
 }
 }
 for(const child of Object.values(value)){
-const found=walk(child,depth+1);if(found)return found;
+const found=walk(child,depth+1);
+if(found)return found;
 }
 }
 return null;
 }
-for(const root of roots){const found=walk(root,0);if(found)return found;}
+
+for(const root of roots){
+const found=walk(root,0);
+if(found)return found;
+}
 return null;
 }
 
@@ -665,21 +670,30 @@ const total=num(group?.total_population);
 const psa9=gradePopulation(group,"9");
 const psa10=gradePopulation(group,"10");
 const gem=(total!==null&&total>0&&psa10!==null)?psa10/total*100:null;
+
 const area=node("div","","population-output");
 area.append(node("div","PSA Population Intelligence","subhead"));
+
 const grid=node("div","","population");
-const values=[["Total PSA population",total],["PSA 9 population",psa9],["PSA 10 population",psa10]];
+const values=[
+["Total PSA population",total],
+["PSA 9 population",psa9],
+["PSA 10 population",psa10]
+];
+
 values.forEach(([label,value])=>{
 const box=node("div","","popbox");
 box.append(node("label",label));
 box.append(node("strong",value===null?"Unavailable":value.toLocaleString()));
 grid.append(box);
 });
+
 const rate=node("div","","popbox gemrate");
 rate.append(node("label","PSA 10 gem rate"));
 rate.append(node("strong",gem===null?"Unavailable":gem.toFixed(2)+"%"));
 grid.append(rate);
 area.append(grid);
+
 if(gem!==null){
 const bar=node("div","","bar");
 const fill=document.createElement("span");
@@ -687,11 +701,13 @@ fill.style.width=Math.min(100,gem)+"%";
 bar.append(fill);
 area.append(bar);
 }
+
 if(!group){
 area.append(node("p","A separate base-card population group was not found. No gem rate was calculated.","notice"));
 }else if(psa9===null){
 area.append(node("p","The provider's base-card group did not include a readable PSA 9 count. The count is shown as unavailable, not zero.","notice"));
 }
+
 if(total!==null&&psa10!==null){
 area.append(node("p","Gem rate calculated as PSA 10 population divided by total population for the base-card group.","small"));
 }
@@ -700,9 +716,11 @@ return area;
 
 async function loadPopulation(id,item){
 if(!id)return;
+
 const area=node("div","","population-output");
 item.append(area);
 area.textContent="Loading PSA population report...";
+
 try{
 const data=await api("/api/population/"+encodeURIComponent(id));
 lastPopulation=data;
@@ -723,23 +741,19 @@ const cost=raw+grading;
 const net10=p10*(1-fee)-cost;
 const net9=p9*(1-fee)-cost;
 const expected=gem*net10+(1-gem)*net9;
+
 $("profit").textContent=money(expected);
 $("profit").style.color=expected>=0?"var(--green)":"var(--red)";
 $("calcDetails").textContent="PSA 10 net: "+money(net10)+" · PSA 9 net: "+money(net9)+" · Expected ROI: "+(cost?(expected/cost*100).toFixed(1)+"%":"Unavailable");
 }
 
 $("searchBtn").addEventListener("click",search);
-$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
-
-$("clearFilters").addEventListener("click",()=>{
-$("sport").value="";
-$("manufacturer").value="";
-$("year").value="";
-$("setFilter").value="";
-setStatus("Filters cleared. Search again to see all matching cards.");
+$("query").addEventListener("keydown",e=>{
+if(e.key==="Enter")search();
 });
-
-["rawCost","gradingCost","psa10","psa9","gem","fees"].forEach(id=>$(id).addEventListener("input",calc));
+["rawCost","gradingCost","psa10","psa9","gem","fees"].forEach(id=>{
+$(id).addEventListener("input",calc);
+});
 calc();
 </script>
 </body>
