@@ -1,26 +1,29 @@
-# GemFlip — starter website
+# GemFlip — four-sport starter website
 
-A responsive, no-build-step starter for a sports-card market and grading analytics website.
+A responsive, no-build-step sports-card market and grading analytics starter.
 
-## Run it
-Open `index.html` in a modern browser. It uses plain HTML, CSS and JavaScript; no build tools or paid hosting are required to preview it.
+## Supported sports
+- Baseball
+- Basketball
+- Football
+- Soccer
 
 ## Included
-- Searchable demo card table with sport filters and sorting
+- Searchable sample card table with sport filters and sorting
 - Raw, PSA 10, and PSA 9 price comparison
 - PSA 10 gem-rate display
 - Probability-weighted PSA 10 / PSA 9 grading calculator
 - Planned separate PSA 9 and PSA 10 sold-sales tracking
 - Responsive desktop and mobile layout
 
-## Data integrity
-All prices, gem rates, trends, and counts are illustrative demo data. No live price or grading provider is connected. Do not make buying or grading decisions from these placeholders. The live version should distinguish sold prices from asking prices and match exact year, set, card number, parallel, and variation.
+## Important data note
+Every displayed card price, gem rate, trend, and count is fictional demonstration data. The site does not currently connect to live sales, grading, or population feeds. Do not use these placeholders for buying or grading decisions. Exact matching in the live version must include year, set, card number, parallel, variation, and grade.
 
-## Publish for free
-Create a free GitHub account, then create a public repository named `gemflip`. Upload `index.html` and enable GitHub Pages from repository Settings > Pages. The site can then be published on a free `github.io` address. A custom domain is optional and usually costs money.
+## Deploy
+This is a static site. Upload `index.html` to the root of the public GitHub repository and enable GitHub Pages from Settings > Pages, using branch `main` and folder `/ (root)`.
 
 ## Next development steps
-1. Publish this static frontend on free hosting.
-2. Confirm permitted data access and API terms for raw, PSA 9, PSA 10 sales, population, and gem-rate information.
-3. Add a server-side data layer only after a provider/API is approved; never expose private API keys in frontend JavaScript.
-4. Add source links, timestamps, sale counts, median/average methodology, and exact card identity matching.
+1. Expand card identity fields and search filters.
+2. Confirm provider terms and free-tier access for raw, PSA 9, PSA 10 sold transactions, population, and gem-rate data.
+3. Add a server-side API only after a provider is approved; never expose private API keys in frontend JavaScript.
+4. Show sold-date, sold-price, marketplace, source, sample count, and last-updated timestamps.
