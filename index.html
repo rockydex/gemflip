@@ -325,7 +325,7 @@ const q=query.trim();if(q.length<2){closeSuggestions();return}
 const requestId=++suggestionRequest;
 suggestions.replaceChildren(node("div","Searching cards...","suggest-loading"));suggestions.classList.add("open");
 try{
-const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=100");
+const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
 if(requestId!==suggestionRequest)return;
 const cards=sortSearchResults(list(data),q);showSuggestions(cards,q,requestId);
 }catch(e){
@@ -367,7 +367,7 @@ async function search(){
 const q=$("query").value.trim();if(q.length<2){setStatus("Enter at least two characters.");return}
 $("searchBtn").disabled=true;closeSuggestions();setStatus("Searching the live card catalog...");
 try{
-const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=100");
+const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
 const cards=sortSearchResults(list(data),q);
 if(!cards.length){setStatus("No catalog matches returned. Try a broader search.");results.replaceChildren();return}
 setStatus(cards.length+" catalog results returned. Best matches are shown first.");renderSearchResults(cards,q);
@@ -378,12 +378,21 @@ function getCard(data){return data.card||data.data?.card||data.data||data}
 function makeField(parent,label,value){
 const d=node("div","","kv");d.append(node("label",label),node("strong",String(value||"Unavailable")));parent.append(d)
 }
+
+/* SELECTED CARD DETAILS */
 function showCard(c){
 selectedCard=c;lastSales=null;lastPopulation=null;
 const id=first(c,["id","card_id"]),parallels=Array.isArray(c.parallels)?c.parallels:[];
 const item=node("article","","cardresult"),name=first(c,["name","player_name"])||"Card details";
 const year=first(c,["releaseYear","release_year","year"]);
 item.append(node("h3",[year,name].filter(Boolean).join(" · ")));
+
+const img=document.createElement("img");
+img.className="cardthumb";
+img.alt=name+" card image";
+item.append(img);
+if(id)loadCardImage(id,img);
+
 const grid=node("div","","detailgrid");
 makeField(grid,"Player",name);makeField(grid,"Year",year);
 makeField(grid,"Manufacturer",first(c,["manufacturer","manufacturer_name","brand"]));
@@ -391,6 +400,7 @@ makeField(grid,"Release",first(c,["releaseName","release_name"]));
 makeField(grid,"Set",first(c,["setName","set_name","set"]));
 makeField(grid,"Card number",first(c,["number","card_number"]));
 makeField(grid,"Available parallels",parallels.length||c.parallelCount||"Not listed");item.append(grid);
+
 const actions=node("div","","actions");actions.append(node("label","Select parallel:"));
 const select=document.createElement("select"),base=document.createElement("option");
 base.value="";base.textContent="Base / all parallel sales";select.append(base);
@@ -399,7 +409,10 @@ actions.append(select);
 const sales=node("button","Load 90-day auction sales","secondary");sales.onclick=()=>loadPricing(id,select.value,item);
 const pop=node("button","Load population","secondary");pop.onclick=()=>loadPopulation(id,item);
 actions.append(sales,pop);item.append(actions);results.replaceChildren(item);
-setStatus("Card selected. Choose a parallel or load sales and population.")
+
+setStatus("Card selected. Automatically loading 90-day auction sales and PSA population...");
+loadPricing(id,"",item);
+loadPopulation(id,item);
 }
 async function loadCard(id){
 setStatus("Loading exact card record...");closeSuggestions();
@@ -529,4 +542,4 @@ document.addEventListener("click",e=>{if(!e.target.closest(".searchbox"))closeSu
 calc();
 </script>
 </body>
-</html>
+</html>  
