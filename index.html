@@ -1,4 +1,10 @@
 
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -381,14 +387,15 @@ if(found)return found;
 return "";
 }
 async function loadCardImage(id,img){
-if(!id)return;
-if(imageCache.has(id)){img.src=imageCache.get(id);return;}
+if(!id)return false;
+if(imageCache.has(id)){img.src=imageCache.get(id);img.alt="Card image";return true;}
 try{
 const data=await api("/api/image/"+encodeURIComponent(id));
 const src=extractCardImage(data);
-if(src){imageCache.set(id,src);img.src=src;img.alt="Card image";}
-else{img.alt="Image unavailable";}
-}catch(e){img.alt="Card image unavailable";}
+if(src){imageCache.set(id,src);img.src=src;img.alt="Card image";return true;}
+img.alt="Image unavailable";
+return false;
+}catch(e){img.alt="Card image unavailable";return false;}
 }
 
 /* LIVE SUGGESTIONS */
@@ -397,7 +404,7 @@ function closeSuggestions(){
 suggestions.classList.remove("open");
 activeSuggestion=-1;
 }
-function showSuggestions(cards,query){
+function showSuggestions(cards,query,requestId){
 suggestions.replaceChildren();
 suggestionCards=cards;
 
@@ -424,8 +431,9 @@ img.className="suggest-img";
 img.alt=name+" card";
 img.loading="lazy";
 img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='95'%3E%3Crect width='100%25' height='100%25' fill='%230d1521'/%3E%3Ctext x='50%25' y='50%25' fill='%2394a5bb' font-size='9' text-anchor='middle'%3ELOADING%3C/text%3E%3C/svg%3E";
-if(id)loadCardImage(id,img);
 row.append(img);
+row._matchIndex=index;
+row._imageLoaded=false;
 
 const info=node("div","","suggest-info");
 info.append(node("div",[year,name].filter(Boolean).join(" · "),"suggest-name"));
@@ -444,6 +452,18 @@ $("query").value=[year,name,release,number?"#"+number:""].filter(Boolean).join("
 if(id)loadCard(id);
 });
 suggestions.append(row);
+if(id){
+loadCardImage(id,img).then(hasImage=>{
+row._imageLoaded=hasImage;
+if(requestId!==suggestionRequest)return;
+const rows=[...suggestions.querySelectorAll(".suggestion")];
+rows.sort((a,b)=>{
+const imageDifference=Number(b._imageLoaded)-Number(a._imageLoaded);
+return imageDifference||a._matchIndex-b._matchIndex;
+});
+rows.forEach(r=>suggestions.append(r));
+});
+}
 });
 suggestions.classList.add("open");
 }
@@ -458,7 +478,7 @@ try{
 const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
 if(requestId!==suggestionRequest)return;
 const cards=sortSearchResults(list(data),q);
-showSuggestions(cards,q);
+showSuggestions(cards,q,requestId);
 }catch(e){
 if(requestId!==suggestionRequest)return;
 suggestions.replaceChildren(node("div","Suggestions unavailable: "+e.message,"suggest-empty"));
@@ -789,3 +809,7 @@ calc();
 </script>
 </body>
 </html>
+
+
+
+
