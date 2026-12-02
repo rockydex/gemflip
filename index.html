@@ -325,7 +325,7 @@ const q=query.trim();if(q.length<2){closeSuggestions();return}
 const requestId=++suggestionRequest;
 suggestions.replaceChildren(node("div","Searching cards...","suggest-loading"));suggestions.classList.add("open");
 try{
-const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
+const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=100");
 if(requestId!==suggestionRequest)return;
 const cards=sortSearchResults(list(data),q);showSuggestions(cards,q,requestId);
 }catch(e){
@@ -367,7 +367,7 @@ async function search(){
 const q=$("query").value.trim();if(q.length<2){setStatus("Enter at least two characters.");return}
 $("searchBtn").disabled=true;closeSuggestions();setStatus("Searching the live card catalog...");
 try{
-const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
+const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=100");
 const cards=sortSearchResults(list(data),q);
 if(!cards.length){setStatus("No catalog matches returned. Try a broader search.");results.replaceChildren();return}
 setStatus(cards.length+" catalog results returned. Best matches are shown first.");renderSearchResults(cards,q);
