@@ -92,9 +92,15 @@ button:disabled{opacity:.5;cursor:wait}
 .field input{width:100%}
 .calcresult{background:#0c2119;border:1px solid #286345;border-radius:10px;padding:15px;margin-top:15px}
 .calcresult strong{font-size:28px;color:var(--green)}
+.calcmetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.calcmetric{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.calcmetric label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
+.calcmetric strong{display:block;font-size:20px;margin-top:4px;color:var(--text)}
+.calcmetric .negative{color:var(--red)}
+.calcmetric .positive{color:var(--green)}
 footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:var(--muted);font-size:11px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.population{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.nav{display:none}}
-@media(max-width:480px){.shell{padding:15px 10px}.prices,.calcgrid{grid-template-columns:1fr}.searchrow{flex-direction:column}.sale{grid-template-columns:1fr auto}.cardthumb{width:75px;height:105px}.suggest-img{width:48px;height:66px}}
+@media(max-width:480px){.shell{padding:15px 10px}.prices,.calcgrid,.calcmetrics{grid-template-columns:1fr}.searchrow{flex-direction:column}.sale{grid-template-columns:1fr auto}.cardthumb{width:75px;height:105px}.suggest-img{width:48px;height:66px}}
 </style>
 </head>
 <body>
@@ -147,7 +153,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <div class="field"><label>Selling fees (%)</label><input id="fees" type="number" min="0" max="100" value="13"></div>
 </div>
 <div class="calcresult"><div class="small">Probability-weighted estimated profit</div><strong id="profit">$0.00</strong><div id="calcDetails" class="small"></div></div>
-<p class="small">Expected profit assumes PSA 9 or PSA 10 outcomes. It is a scenario estimate, not a guarantee. Taxes, returns and unsold inventory are excluded.</p>
+<div class="calcmetrics">
+<div class="calcmetric"><label>Maximum raw purchase price</label><strong id="maxRaw">$0.00</strong><div class="small">Break-even price before grading</div></div>
+<div class="calcmetric"><label>If the card gets PSA 9</label><strong id="psa9Outcome">$0.00</strong><div class="small">Profit after grading and selling fees</div></div>
+<div class="calcmetric"><label>Expected return on investment</label><strong id="expectedRoi">0.0%</strong><div class="small">Based on raw cost + grading</div></div>
+</div>
+<p class="small">Expected profit assumes the card receives either PSA 9 or PSA 10. The gem rate is used as the PSA 10 probability; the remaining percentage is treated as PSA 9. This is a scenario estimate, not a guarantee. Taxes, returns, lower grades and unsold inventory are excluded.</p>
 </div>
 </section>
 <footer><div>GemFlip · Sports Card Market Intelligence</div><div>Provider data availability and coverage depend on your CardSight plan.</div></footer>
@@ -206,8 +217,7 @@ if(!points&&f.all.includes(token))points+=1;
 if(points>0){matched++;score+=points}
 }
 score+=tokens.length?matched/tokens.length*10:0;
-if(tokens.includes("chrome")&&f.release.includes("chrome"))score+=15;
-if(tokens.includes("bowman")&&f.release.includes("bowman"))score+=15;
+if(tokens.includes("chrome")&&f.release.includes("chrome"))score+=15;if(tokens.includes("bowman")&&f.release.includes("bowman"))score+=15;
 if(tokens.includes("prizm")&&f.release.includes("prizm"))score+=15;
 if(tokens.includes("heritage")&&f.release.includes("heritage"))score+=15;
 if(tokens.includes("update")&&f.release.includes("update"))score+=15;
@@ -426,8 +436,7 @@ companies.forEach(company=>{
 const name=String(company.company_name||company.company||company.name||"").toLowerCase();if(!name.includes("psa"))return;
 (company.grades||[]).forEach(g=>{
 const grade=String(g.grade_value??g.grade??g.name??"");
-if(grade==="9"||grade==="9.0")out[9].push(...(g.records||[]));
-if(grade==="10"||grade==="10.0")out[10].push(...(g.records||[]));
+if(grade==="9"||grade==="9.0")out[9].push(...(g.records||[]));if(grade==="10"||grade==="10.0")out[10].push(...(g.records||[]));
 })
 });return out
 }
@@ -511,15 +520,39 @@ const area=node("div","","population-output");item.append(area);area.textContent
 try{const data=await api("/api/population/"+encodeURIComponent(id));lastPopulation=data;area.replaceWith(showPopulation(data,item))}
 catch(e){area.textContent="Population request failed: "+e.message}
 }
+
+/* UPDATED GRADING CALCULATOR */
 function calc(){
-const raw=+$("rawCost").value||0,grading=+$("gradingCost").value||0;
-const p10=+$("psa10").value||0,p9=+$("psa9").value||0;
-const gem=Math.max(0,Math.min(100,+$("gem").value||0))/100;
-const fee=Math.max(0,Math.min(100,+$("fees").value||0))/100;
-const cost=raw+grading,net10=p10*(1-fee)-cost,net9=p9*(1-fee)-cost;
+const raw=Math.max(0,Number($("rawCost").value)||0);
+const grading=Math.max(0,Number($("gradingCost").value)||0);
+const p10=Math.max(0,Number($("psa10").value)||0);
+const p9=Math.max(0,Number($("psa9").value)||0);
+const gem=Math.max(0,Math.min(100,Number($("gem").value)||0))/100;
+const fee=Math.max(0,Math.min(100,Number($("fees").value)||0))/100;
+
+const cost=raw+grading;
+const net10=p10*(1-fee)-cost;
+const net9=p9*(1-fee)-cost;
 const expected=gem*net10+(1-gem)*net9;
-$("profit").textContent=money(expected);$("profit").style.color=expected>=0?"var(--green)":"var(--red)";
-$("calcDetails").textContent="PSA 10 net: "+money(net10)+" · PSA 9 net: "+money(net9)+" · Expected ROI: "+(cost?(expected/cost*100).toFixed(1)+"%":"Unavailable")
+const weightedSaleAfterFees=(gem*p10+(1-gem)*p9)*(1-fee);
+const maxRaw=weightedSaleAfterFees-grading;
+const roi=cost>0?expected/cost*100:null;
+
+$("profit").textContent=money(expected);
+$("profit").style.color=expected>=0?"var(--green)":"var(--red)";
+$("calcDetails").textContent="PSA 10 profit: "+money(net10)+" · PSA 9 profit: "+money(net9)+" · Assumed PSA 10 probability: "+(gem*100).toFixed(1)+"%";
+
+const maxRawEl=$("maxRaw");
+maxRawEl.textContent=maxRaw<0?"No profitable buy":money(maxRaw);
+maxRawEl.className=maxRaw>=0?"positive":"negative";
+
+const psa9El=$("psa9Outcome");
+psa9El.textContent=money(net9);
+psa9El.className=net9>=0?"positive":"negative";
+
+const roiEl=$("expectedRoi");
+roiEl.textContent=roi===null?"Unavailable":roi.toFixed(1)+"%";
+roiEl.className=roi===null?"":roi>=0?"positive":"negative";
 }
 
 /* INPUT EVENTS */
@@ -542,4 +575,4 @@ document.addEventListener("click",e=>{if(!e.target.closest(".searchbox"))closeSu
 calc();
 </script>
 </body>
-</html>  
+</html>
