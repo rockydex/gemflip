@@ -385,6 +385,14 @@ setStatus(cards.length+" catalog results returned. Best matches are shown first.
 finally{$("searchBtn").disabled=false}
 }
 function getCard(data){return data.card||data.data?.card||data.data||data}
+function manufacturerName(c){
+const direct=first(c,["manufacturer","manufacturer_name","brand"]);
+if(direct)return direct;
+const release=String(first(c,["releaseName","release_name","setName","set_name","set"])||"");
+const brands=["Topps","Panini","Upper Deck","Bowman","Leaf","Donruss","Fleer","Score","Select","Prizm"];
+const match=brands.find(brand=>release.toLowerCase().startsWith(brand.toLowerCase()));
+return match||"";
+}
 function makeField(parent,label,value){
 const d=node("div","","kv");d.append(node("label",label),node("strong",String(value||"Unavailable")));parent.append(d)
 }
@@ -405,7 +413,7 @@ if(id)loadCardImage(id,img);
 
 const grid=node("div","","detailgrid");
 makeField(grid,"Player",name);makeField(grid,"Year",year);
-makeField(grid,"Manufacturer",first(c,["manufacturer","manufacturer_name","brand"]));
+makeField(grid,"Manufacturer",manufacturerName(c));
 makeField(grid,"Release",first(c,["releaseName","release_name"]));
 makeField(grid,"Set",first(c,["setName","set_name","set"]));
 makeField(grid,"Card number",first(c,["number","card_number"]));
@@ -486,26 +494,48 @@ area.append(node("p","Auction transactions only. Fixed-price asking listings are
 applyPrices(prices);area.append(node("p","Available median prices have been copied into the grading calculator below.","small"));
 }catch(e){area.textContent="Pricing request failed: "+e.message}
 }
-function findCardGroup(data){
-const roots=[data?.base,data?.data?.base,data],seen=new Set();
+function psaCompany(data){
+const base=data?.base||data?.data?.base||data;
+const companies=base?.grading_companies||base?.gradingCompanies||[];
+return Array.isArray(companies)?companies.find(c=>String(c.name||c.company_name||c.company||"").toLowerCase().includes("psa"))||null:null;
+}
+function populationGradeRows(company){
+const rows=[];
 function walk(value,depth){
-if(!value||typeof value!=="object"||depth>12||seen.has(value))return null;seen.add(value);
-if(!Array.isArray(value)&&String(value.name||"").toLowerCase()==="card"&&Array.isArray(value.grades))return value;
-if(Array.isArray(value)){for(const child of value){const found=walk(child,depth+1);if(found)return found}}
-else{
-for(const [key,child] of Object.entries(value)){if(["grading_types","gradingTypes","grades","grading_companies"].includes(key)){const found=walk(child,depth+1);if(found)return found}}
-for(const child of Object.values(value)){const found=walk(child,depth+1);if(found)return found}
-}return null
+if(!value||typeof value!=="object"||depth>8)return;
+if(Array.isArray(value)){value.forEach(v=>walk(v,depth+1));return}
+if(Array.isArray(value.grades)){
+value.grades.forEach(g=>rows.push(g));
 }
-for(const root of roots){const found=walk(root,0);if(found)return found}return null
+for(const [key,child] of Object.entries(value)){
+if(key==="grades")continue;
+if(child&&typeof child==="object")walk(child,depth+1);
 }
-function gradePopulation(group,wanted){
-if(!group||!Array.isArray(group.grades))return null;
-const row=group.grades.find(g=>String(g.grade)===String(wanted));return row?num(row.population):null
+}
+walk(company,0);
+return rows;
+}
+function gradePopulation(company,wanted){
+const rows=populationGradeRows(company);
+let total=0,found=false;
+rows.forEach(row=>{
+const grade=String(row.grade??row.grade_value??row.name??"").trim().replace(/^PSA\\s*/i,"");
+if(grade===String(wanted)||grade===String(wanted)+".0"){
+const count=num(row.population??row.qualified_population);
+if(count!==null){total+=count;found=true}
+}
+});
+return found?total:null;
 }
 function showPopulation(data,item){
-const group=findCardGroup(data),total=num(group?.total_population);
-const psa9=gradePopulation(group,"9"),psa10=gradePopulation(group,"10");
+const company=psaCompany(data);
+const psa9=gradePopulation(company,"9"),psa10=gradePopulation(company,"10");
+let total=num(company?.total_population);
+if(total===null){
+const rows=populationGradeRows(company);
+const counts=rows.map(g=>num(g.population)).filter(v=>v!==null);
+total=counts.length?counts.reduce((a,b)=>a+b,0):null;
+}
 const gem=(total!==null&&total>0&&psa10!==null)?psa10/total*100:null;
 const area=node("div","","population-output");area.append(node("div","PSA Population Intelligence","subhead"));
 const grid=node("div","","population");
@@ -516,9 +546,9 @@ box.append(node("strong",value===null?"Unavailable":value.toLocaleString()));gri
 const rate=node("div","","popbox gemrate");rate.append(node("label","PSA 10 gem rate"));
 rate.append(node("strong",gem===null?"Unavailable":gem.toFixed(2)+"%"));grid.append(rate);area.append(grid);
 if(gem!==null){const bar=node("div","","bar"),fill=document.createElement("span");fill.style.width=Math.min(100,gem)+"%";bar.append(fill);area.append(bar)}
-if(!group)area.append(node("p","A separate base-card population group was not found. No gem rate was calculated.","notice"));
-else if(psa9===null)area.append(node("p","The provider's base-card group did not include a readable PSA 9 count. The count is shown as unavailable, not zero.","notice"));
-if(total!==null&&psa10!==null)area.append(node("p","Gem rate calculated as PSA 10 population divided by total population for the base-card group.","small"));
+if(!company)area.append(node("p","CardSight did not return a PSA population group for this card. No gem rate was calculated.","notice"));
+else if(psa10===null||total===null)area.append(node("p","A PSA population group was returned, but it did not include enough card-level population data to calculate a gem rate. No set-wide figures are substituted.","notice"));
+else area.append(node("p","Gem rate calculated as this card's PSA 10 population divided by its total PSA population.","small"));
 return area
 }
 async function loadPopulation(id,item,target){
