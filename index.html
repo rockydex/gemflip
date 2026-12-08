@@ -422,7 +422,6 @@ actions.append(sales,pop);item.append(actions);results.replaceChildren(item);
 
 setStatus("Card selected. Automatically loading 90-day auction sales and PSA population...");
 loadPricing(id,"",item);
-loadPopulation(id,item);
 }
 async function loadCard(id){
 setStatus("Loading exact card record...");closeSuggestions();
@@ -436,11 +435,11 @@ companies.forEach(company=>{
 const name=String(company.company_name||company.company||company.name||"").toLowerCase();if(!name.includes("psa"))return;
 (company.grades||[]).forEach(g=>{
 const grade=String(g.grade_value??g.grade??g.name??"");
-if(grade==="9"||grade==="9.0")out[9].push(...(g.records||[]));if(grade==="10"||grade==="10.0")out[10].push(...(g.records||[]));
+if(grade==="9"||grade==="9.0")out[9].push(...(g.records||[]));
+if(grade==="10"||grade==="10.0")out[10].push(...(g.records||[]));
 })
 });return out
-}
-function showSales(parent,label,items){
+}function showSales(parent,label,items){
 parent.append(node("div",label+" · "+items.length+" records","subhead"));
 const wrap=node("div","","sale-list");
 items.slice(0,8).forEach(s=>{
@@ -473,7 +472,15 @@ const p=node("div","","price");p.append(node("label",label+" · "+items.length+"
 const m=median(items.map(x=>x.price));p.append(node("strong",m===null?"No sales":money(m)));
 p.append(node("small","90-day median"));grid.append(p)
 });
-area.append(grid);groups.forEach(([label,items])=>showSales(area,label,items));
+area.append(grid);
+
+/* PSA POPULATION NOW APPEARS BETWEEN MEDIANS AND INDIVIDUAL SALES */
+const populationSlot=node("div","","population-output");
+area.append(populationSlot);
+loadPopulation(id,item,populationSlot);
+
+/* INDIVIDUAL AUCTION RECORDS FOLLOW THE POPULATION PANEL */
+groups.forEach(([label,items])=>showSales(area,label,items));
 if(!rawItems.length&&!graded[9].length&&!graded[10].length)area.append(node("p","No completed auction records returned for this exact card and period.","small"));
 area.append(node("p","Auction transactions only. Fixed-price asking listings are excluded.","small"));
 applyPrices(prices);area.append(node("p","Available median prices have been copied into the grading calculator below.","small"));
@@ -514,10 +521,16 @@ else if(psa9===null)area.append(node("p","The provider's base-card group did not
 if(total!==null&&psa10!==null)area.append(node("p","Gem rate calculated as PSA 10 population divided by total population for the base-card group.","small"));
 return area
 }
-async function loadPopulation(id,item){
+async function loadPopulation(id,item,target){
 if(!id)return;
-const area=node("div","","population-output");item.append(area);area.textContent="Loading PSA population report...";
-try{const data=await api("/api/population/"+encodeURIComponent(id));lastPopulation=data;area.replaceWith(showPopulation(data,item))}
+const area=target||node("div","","population-output");
+if(!target)item.append(area);
+area.textContent="Loading PSA population report...";
+try{
+const data=await api("/api/population/"+encodeURIComponent(id));
+lastPopulation=data;
+area.replaceWith(showPopulation(data,item));
+}
 catch(e){area.textContent="Population request failed: "+e.message}
 }
 
