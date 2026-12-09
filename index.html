@@ -287,46 +287,59 @@ img.alt="Image unavailable";return false;
 /* LIVE SUGGESTIONS */
 function closeSuggestions(){suggestions.classList.remove("open");activeSuggestion=-1}
 function showSuggestions(cards,query,requestId){
-suggestions.replaceChildren();suggestionCards=cards;
-if(!cards.length){suggestions.append(node("div","No matching cards found yet. Try a broader search.","suggest-empty"));suggestions.classList.add("open");return}
-cards.slice(0,12).forEach((c,index)=>{
+suggestions.replaceChildren();
+const choices=[];
+const seen=new Set();
+cards.forEach(c=>{
 const id=first(c,["id","card_id","uuid"]);
+if(!id)return;
+const parallels=Array.isArray(c.parallels)?c.parallels:[];
+const add=(parallel=null)=>{
+const parallelId=parallel?first(parallel,["id","parallel_id","uuid"]):"";
+const key=String(id)+"|"+String(parallelId||"");
+if(seen.has(key))return;
+seen.add(key);
+choices.push({card:c,id,parallel,parallelId});
+};
+add();
+parallels.forEach(p=>add(p));
+});
+suggestionCards=choices;
+if(!choices.length){suggestions.append(node("div","No matching cards found yet. Try a broader search.","suggest-empty"));suggestions.classList.add("open");return}
+choices.slice(0,30).forEach((choice,index)=>{
+const {card:c,id,parallel,parallelId}=choice;
 const name=first(c,["name","title","card_name","player_name"])||"Card record";
 const year=first(c,["releaseYear","release_year","year"]);
 const release=first(c,["releaseName","release_name","set_name","setName","set"]);
 const manufacturer=first(c,["manufacturer","manufacturer_name","brand"]);
 const number=first(c,["number","card_number","cardNumber"]);
+const variant=parallel?first(parallel,["name","parallel_name","variety","description"])||"Parallel":"";
+const numberedTo=parallel?first(parallel,["numberedTo","numbered_to","print_run"]):"";
 const row=node("div","","suggestion");row.setAttribute("role","option");row.dataset.index=index;
 const img=document.createElement("img");img.className="suggest-img";img.alt=name+" card";img.loading="lazy";
 img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='95'%3E%3Crect width='100%25' height='100%25' fill='%230d1521'/%3E%3Ctext x='50%25' y='50%25' fill='%2394a5bb' font-size='9' text-anchor='middle'%3ELOADING%3C/text%3E%3C/svg%3E";
 row.append(img);row._matchIndex=index;row._imageLoaded=false;
 const info=node("div","","suggest-info");
 info.append(node("div",[year,name].filter(Boolean).join(" · "),"suggest-name"));
-const meta=[manufacturer,release,number?"Card #"+number:""].filter(Boolean).join(" · ");
+const meta=[manufacturer,release,number?"Card #"+number:"",variant?variant+(numberedTo?" /"+numberedTo:""):""].filter(Boolean).join(" · ");
 info.append(node("div",meta||"Catalog match","suggest-meta"));
-const parallels=Array.isArray(c.parallels)?c.parallels:[];
-const count=parallels.length||first(c,["parallelCount","parallel_count"]);
-if(count)info.append(node("div",count+" available parallels","suggest-label"));
+if(parallel)info.append(node("div","Select this parallel","suggest-label"));
+else if(Array.isArray(c.parallels)&&c.parallels.length)info.append(node("div",c.parallels.length+" additional parallels available","suggest-label"));
 row.append(info);
 row.addEventListener("mousedown",e=>e.preventDefault());
 row.addEventListener("click",()=>{
 closeSuggestions();
-$("query").value=[year,name,release,number?"#"+number:""].filter(Boolean).join(" ");
-if(id)loadCard(id);
+$("query").value=[year,name,release,number?"#"+number:"",variant].filter(Boolean).join(" ");
+loadCard(id,parallelId||"");
 });
 suggestions.append(row);
-if(id){
 loadCardImage(id,img).then(hasImage=>{
 row._imageLoaded=hasImage;
 if(requestId!==suggestionRequest)return;
 const rows=[...suggestions.querySelectorAll(".suggestion")];
-rows.sort((a,b)=>{
-const imageDifference=Number(b._imageLoaded)-Number(a._imageLoaded);
-return imageDifference||a._matchIndex-b._matchIndex;
-});
+rows.sort((a,b)=>Number(b._imageLoaded)-Number(a._imageLoaded)||a._matchIndex-b._matchIndex);
 rows.forEach(r=>suggestions.append(r));
 });
-}
 });
 suggestions.classList.add("open");
 }
@@ -398,7 +411,7 @@ const d=node("div","","kv");d.append(node("label",label),node("strong",String(va
 }
 
 /* SELECTED CARD DETAILS */
-function showCard(c){
+function showCard(c,initialParallelId=""){
 selectedCard=c;lastSales=null;lastPopulation=null;
 const id=first(c,["id","card_id"]),parallels=Array.isArray(c.parallels)?c.parallels:[];
 const item=node("article","","cardresult"),name=first(c,["name","player_name"])||"Card details";
@@ -423,17 +436,18 @@ const actions=node("div","","actions");actions.append(node("label","Select paral
 const select=document.createElement("select"),base=document.createElement("option");
 base.value="";base.textContent="Base / all parallel sales";select.append(base);
 parallels.forEach(p=>{const o=document.createElement("option");o.value=p.id||"";o.textContent=(p.name||"Parallel")+(p.numberedTo?" /"+p.numberedTo:"");select.append(o)});
+select.value=initialParallelId||"";
 actions.append(select);
 const sales=node("button","Load 90-day auction sales","secondary");sales.onclick=()=>loadPricing(id,select.value,item);
 const pop=node("button","Load population","secondary");pop.onclick=()=>loadPopulation(id,item);
 actions.append(sales,pop);item.append(actions);results.replaceChildren(item);
 
 setStatus("Card selected. Automatically loading 90-day auction sales and PSA population...");
-loadPricing(id,"",item);
+loadPricing(id,select.value,item);
 }
-async function loadCard(id){
+async function loadCard(id,initialParallelId=""){
 setStatus("Loading exact card record...");closeSuggestions();
-try{const data=await api("/api/card/"+encodeURIComponent(id));showCard(getCard(data))}
+try{const data=await api("/api/card/"+encodeURIComponent(id));showCard(getCard(data),initialParallelId)}
 catch(e){setStatus("Card details error: "+e.message)}
 }
 function gradeGroups(data){
