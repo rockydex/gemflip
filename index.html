@@ -462,19 +462,50 @@ o.textContent=(first(p,["name","parallel_name"])||"Parallel")+(first(p,["numbere
 select.append(o);
 });
 select.value=initialParallelId||"";
-// CardSight images are keyed by CARD UUIDs, not parallel UUIDs.
-// Some parallel records include linked card UUIDs; use those when present.
+// CardSight image lookup requires a CARD UUID, not a parallel UUID.
+// Ask the parallel-details endpoint for associated card records, then try
+// their card UUIDs in order. Fall back to the base image if none work.
+function linkedCardIds(payload){
+const found=[],seen=new Set();
+function add(value){
+if(typeof value==="string"&&UUID.test(value)&&!seen.has(value)){
+seen.add(value);found.push(value);
+}
+}
+function walk(value,parentKey="",depth=0){
+if(!value||typeof value!=="object"||depth>8)return;
+if(Array.isArray(value)){value.forEach(v=>walk(v,parentKey,depth+1));return}
+for(const [key,child] of Object.entries(value)){
+const k=key.toLowerCase();
+if(typeof child==="string"&&/(card.?id|card.?uuid)/.test(k))add(child);
+if(child&&typeof child==="object"){
+if(/cards?|associated|related/.test(k)){
+if(Array.isArray(child))child.forEach(item=>{
+if(typeof item==="string")add(item);
+else if(item&&typeof item==="object")add(first(item,["card_id","cardId","card_uuid","cardUuid","id","uuid"]));
+});
+else add(first(child,["card_id","cardId","card_uuid","cardUuid","id","uuid"]));
+}
+walk(child,k,depth+1);
+}
+}
+}
+walk(payload);
+return found;
+}
 async function previewSelectedParallel(){
 const chosenParallelId=select.value;
 if(!chosenParallelId){await loadCardImage(id,img);return}
-const parallel=parallels.find(p=>String(first(p,["id","parallel_id","uuid"]))===String(chosenParallelId));
-const linkedCards=parallel&&Array.isArray(parallel.cards)?parallel.cards:[];
-const linkedCardId=linkedCards.length?(
-typeof linkedCards[0]==="string"?linkedCards[0]:first(linkedCards[0],["id","card_id","uuid"])
-):"";
-if(linkedCardId){
-const hasImage=await loadCardImage(linkedCardId,img);
+try{
+const detail=await api("/api/parallel/"+encodeURIComponent(chosenParallelId));
+const candidates=linkedCardIds(detail);
+for(const cardId of candidates){
+if(cardId===id)continue;
+const hasImage=await loadCardImage(cardId,img);
 if(hasImage)return;
+}
+}catch(e){
+// Keep the card detail screen usable if parallel metadata is unavailable.
 }
 await loadCardImage(id,img);
 }
