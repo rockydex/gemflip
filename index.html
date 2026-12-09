@@ -829,6 +829,7 @@ if(rows.length){activeSuggestion=Math.max(0,activeSuggestion-1);rows.forEach((r,
 $("searchBtn").addEventListener("click",search);
 document.addEventListener("click",e=>{if(!e.target.closest(".searchbox"))closeSuggestions()});
 ["rawCost","gradingCost","psa10","psa9","gem","fees"].forEach(id=>$(id).addEventListener("input",calc));
+loadCollection();
 calc();
 </script>
 </body>
