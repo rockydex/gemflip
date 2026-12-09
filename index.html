@@ -554,9 +554,6 @@ await loadCardImage(id,img);
 select.addEventListener("change",previewSelectedParallel);
 if(initialParallelId)previewSelectedParallel();
 actions.append(select);
-const linkCollection=node("button","Add / link to My Collection","secondary");
-linkCollection.onclick=()=>linkSelectedCardToCollection(c,id,select.value);
-actions.append(linkCollection);
 const sales=node("button","Load 90-day auction sales","secondary");sales.onclick=()=>loadPricing(id,select.value,item);
 const pop=node("button","Load population","secondary");pop.onclick=()=>loadPopulation(id,item);
 actions.append(sales,pop);item.append(actions);results.replaceChildren(item);
@@ -781,38 +778,6 @@ del.type="button";del.onclick=()=>deleteCollectionItem(item.id);
 actions.append(edit,del);tr.append(actions);tbody.append(tr);
 });
 table.append(tbody);wrap.append(table);listEl.append(wrap);
-}
-async function linkSelectedCardToCollection(card,cardId,parallelId){
-const name=first(card,["name","player_name"])||"";
-const year=first(card,["releaseYear","release_year","year"])||"";
-const set=first(card,["setName","set_name","releaseName","release_name","set"])||"";
-const number=first(card,["number","card_number","cardNumber"])||"";
-const parallel=parallelId?(card.parallels||[]).find(p=>first(p,["id","parallel_id","uuid"])===parallelId):null;
-const parallelName=parallel?first(parallel,["name","parallel_name"])||"": "";
-const existing=collectionItems.find(x=>String(x.name||"").toLowerCase()===String(name).toLowerCase()&&String(x.number||"").replace(/^#/,"")===String(number).replace(/^#/,"")&&String(x.set||"").toLowerCase().includes(String(set).toLowerCase()));
-let target=existing;
-if(!target){
-target={id:"card_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),name,year,set,number,parallel:parallelName,qty:1,grade:"Raw",cost:0,raw:0,psa9:0,psa10:0,notes:"",cardId,parallelId};
-collectionItems.push(target);
-}else{
-target.cardId=cardId;target.parallelId=parallelId||"";
-target.year=target.year||year;target.set=target.set||set;target.parallel=parallelName||target.parallel;
-}
-saveCollection();
-setStatus("Linked "+name+" to your collection. Loading its latest 90-day sales values...");
-try{
-const q=new URLSearchParams({period:"3m",listing_type:"auction"});if(parallelId)q.set("parallel_id",parallelId);
-const data=await api("/api/pricing/"+encodeURIComponent(cardId)+"?"+q);
-const raw=data.raw||data.data?.raw||[],rawItems=Array.isArray(raw)?raw:(raw.records||[]);
-const graded=gradeGroups(data);
-const prices={raw:median(rawItems.map(x=>x.price)),psa9:median(graded[9].map(x=>x.price)),psa10:median(graded[10].map(x=>x.price))};
-if(prices.raw!==null)target.raw=prices.raw;
-if(prices.psa9!==null)target.psa9=prices.psa9;
-if(prices.psa10!==null)target.psa10=prices.psa10;
-target.priceUpdatedAt=new Date().toISOString();
-saveCollection();
-setStatus("Collection linked. Current value uses the latest available 90-day median for the grade you own.");
-}catch(e){setStatus("Card linked, but latest sales values could not be loaded: "+e.message)}
 }
 function resetCollectionForm(){
 $("collectionForm").reset();$("colQty").value="1";$("colGrade").value="Raw";editingCollectionId=null;
