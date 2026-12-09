@@ -168,6 +168,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <div class="field"><label>Card number</label><input id="colNumber" placeholder="e.g. #151"></div>
 <div class="field"><label>Parallel</label><input id="colParallel" placeholder="e.g. Aqua Refractor /199"></div>
 <div class="field"><label>Quantity</label><input id="colQty" type="number" min="1" step="1" value="1" required></div>
+<div class="field"><label>Condition / grade you own</label><select id="colGrade"><option value="Raw">Raw</option><option value="PSA 9">PSA 9</option><option value="PSA 10">PSA 10</option></select></div>
 <div class="field"><label>What you paid per card ($)</label><input id="colCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
 <div class="field"><label>Current raw value ($)</label><input id="colRaw" type="number" min="0" step="0.01" placeholder="0.00"></div>
 <div class="field"><label>Current PSA 9 value ($)</label><input id="colPsa9" type="number" min="0" step="0.01" placeholder="0.00"></div>
@@ -748,10 +749,9 @@ if(!listEl||!summary)return;
 summary.replaceChildren();
 const qty=collectionItems.reduce((s,x)=>s+x.qty,0);
 const invested=collectionItems.reduce((s,x)=>s+x.qty*x.cost,0);
-const rawValue=collectionItems.reduce((s,x)=>s+x.qty*x.raw,0);
-const psa9Value=collectionItems.reduce((s,x)=>s+x.qty*x.psa9,0);
-const psa10Value=collectionItems.reduce((s,x)=>s+x.qty*x.psa10,0);
-[["Cards owned",qty.toLocaleString()],["Total invested",money(invested)],["Raw market value",money(rawValue)],["PSA 9 / PSA 10 value",money(psa9Value)+" / "+money(psa10Value)]].forEach(([label,value])=>{
+const currentValue=collectionItems.reduce((s,x)=>s+x.qty*((x.grade||"Raw")==="PSA 10"?x.psa10:(x.grade||"Raw")==="PSA 9"?x.psa9:x.raw),0);
+const unrealized=currentValue-invested;
+[["Cards owned",qty.toLocaleString()],["Total invested",money(invested)],["Current collection value",money(currentValue)],["Unrealized profit / loss",money(unrealized)]].forEach(([label,value])=>{
 const box=node("div","","collection-total");box.append(node("label",label),node("strong",value));summary.append(box);
 });
 $("collectionCount").textContent=qty+" cards · "+collectionItems.length+" entries";
@@ -759,15 +759,17 @@ listEl.replaceChildren();
 if(!collectionItems.length){listEl.append(node("div","Your collection is empty. Add your first card using the form above.","collection-empty"));return}
 const wrap=node("div","","collection-table-wrap"),table=node("table","","collection-table");
 const thead=document.createElement("thead"),hr=document.createElement("tr");
-["CARD","QTY","PAID / CARD","INVESTED","RAW VALUE","PSA 9","PSA 10","RAW P/L","ACTIONS"].forEach(t=>hr.append(node("th",t)));
+["CARD","GRADE OWNED","QTY","PAID / CARD","INVESTED","CURRENT VALUE","P/L","ACTIONS"].forEach(t=>hr.append(node("th",t)));
 thead.append(hr);table.append(thead);
 const tbody=document.createElement("tbody");
 collectionItems.forEach(item=>{
 const tr=document.createElement("tr");
 const nameCell=document.createElement("td"),name=node("strong",[item.year,item.name].filter(Boolean).join(" · "));
 nameCell.append(name,node("div",[item.set,item.number,item.parallel].filter(Boolean).join(" · "),"small"));
-const invested=item.qty*item.cost,rawTotal=item.qty*item.raw,profit=rawTotal-invested;
-tr.append(nameCell,node("td",String(item.qty)),node("td",money(item.cost)),node("td",money(invested)),node("td",money(rawTotal)),node("td",money(item.psa9*item.qty)),node("td",money(item.psa10*item.qty)));
+const grade=item.grade||"Raw";
+const currentPerCard=grade==="PSA 10"?item.psa10:grade==="PSA 9"?item.psa9:item.raw;
+const invested=item.qty*item.cost,currentValue=item.qty*currentPerCard,profit=currentValue-invested;
+tr.append(nameCell,node("td",grade),node("td",String(item.qty)),node("td",money(item.cost)),node("td",money(invested)),node("td",money(currentValue)));
 const pnl=node("td",money(profit));pnl.style.color=profit>=0?"var(--green)":"var(--red)";tr.append(pnl);
 const actions=node("td","","collection-actions"),edit=node("button","Edit","secondary"),del=node("button","Delete","danger");
 edit.type="button";edit.onclick=()=>editCollectionItem(item.id);
@@ -777,14 +779,14 @@ actions.append(edit,del);tr.append(actions);tbody.append(tr);
 table.append(tbody);wrap.append(table);listEl.append(wrap);
 }
 function resetCollectionForm(){
-$("collectionForm").reset();$("colQty").value="1";editingCollectionId=null;
+$("collectionForm").reset();$("colQty").value="1";$("colGrade").value="Raw";editingCollectionId=null;
 $("collectionFormTitle").textContent="Add a card to your collection";
 $("collectionSave").textContent="Add to collection";$("collectionCancel").hidden=true;
 }
 function editCollectionItem(id){
 const x=collectionItems.find(v=>v.id===id);if(!x)return;
 editingCollectionId=id;
-const fields={colName:x.name,colYear:x.year,colSet:x.set,colNumber:x.number,colParallel:x.parallel,colQty:x.qty,colCost:x.cost,colRaw:x.raw,colPsa9:x.psa9,colPsa10:x.psa10,colNotes:x.notes};
+const fields={colName:x.name,colYear:x.year,colSet:x.set,colNumber:x.number,colParallel:x.parallel,colQty:x.qty,colGrade:x.grade||"Raw",colCost:x.cost,colRaw:x.raw,colPsa9:x.psa9,colPsa10:x.psa10,colNotes:x.notes};
 Object.entries(fields).forEach(([key,value])=>$(key).value=value??"");
 $("collectionFormTitle").textContent="Edit collection card";
 $("collectionSave").textContent="Save changes";$("collectionCancel").hidden=false;
@@ -803,7 +805,7 @@ const item={
 id:editingCollectionId||("card_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)),
 name,year:$("colYear").value.trim(),set:$("colSet").value.trim(),number:$("colNumber").value.trim(),
 parallel:$("colParallel").value.trim(),qty:Math.max(1,Math.floor(collectionValue("colQty"))),
-cost:collectionValue("colCost"),raw:collectionValue("colRaw"),psa9:collectionValue("colPsa9"),
+grade:$("colGrade").value||"Raw",cost:collectionValue("colCost"),raw:collectionValue("colRaw"),psa9:collectionValue("colPsa9"),
 psa10:collectionValue("colPsa10"),notes:$("colNotes").value.trim()
 };
 if(editingCollectionId){collectionItems=collectionItems.map(x=>x.id===editingCollectionId?item:x)}
