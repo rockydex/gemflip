@@ -176,7 +176,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <div class="field"><label>Notes (optional)</label><input id="colNotes" placeholder="Condition, grading status, etc."></div>
 </div>
 <div class="actions"><button id="collectionSave" type="submit">Add to collection</button><button id="collectionCancel" class="secondary" type="button" hidden>Cancel edit</button></div>
-<p class="small">Enter your own purchase cost and estimated sale values. These are your estimates, not live prices.</p>
+<p class="small">Use “Add / link to My Collection” from a card search to connect the exact catalog card. GemFlip then uses its 90-day auction medians for Raw, PSA 9 and PSA 10 when available.</p>
 </form>
 <div class="collection-summary" id="collectionSummary"></div>
 <div class="sectionhead"><h3>Cards I own</h3><span class="small" id="collectionCount">0 cards</span></div>
@@ -554,6 +554,9 @@ await loadCardImage(id,img);
 select.addEventListener("change",previewSelectedParallel);
 if(initialParallelId)previewSelectedParallel();
 actions.append(select);
+const linkCollection=node("button","Add / link to My Collection","secondary");
+linkCollection.onclick=()=>linkSelectedCardToCollection(c,id,select.value);
+actions.append(linkCollection);
 const sales=node("button","Load 90-day auction sales","secondary");sales.onclick=()=>loadPricing(id,select.value,item);
 const pop=node("button","Load population","secondary");pop.onclick=()=>loadPopulation(id,item);
 actions.append(sales,pop);item.append(actions);results.replaceChildren(item);
@@ -749,9 +752,10 @@ if(!listEl||!summary)return;
 summary.replaceChildren();
 const qty=collectionItems.reduce((s,x)=>s+x.qty,0);
 const invested=collectionItems.reduce((s,x)=>s+x.qty*x.cost,0);
-const currentValue=collectionItems.reduce((s,x)=>s+x.qty*((x.grade||"Raw")==="PSA 10"?x.psa10:(x.grade||"Raw")==="PSA 9"?x.psa9:x.raw),0);
-const unrealized=currentValue-invested;
-[["Cards owned",qty.toLocaleString()],["Total invested",money(invested)],["Current collection value",money(currentValue)],["Unrealized profit / loss",money(unrealized)]].forEach(([label,value])=>{
+const allValuesKnown=collectionItems.every(x=>{const v=(x.grade||"Raw")==="PSA 10"?x.psa10:(x.grade||"Raw")==="PSA 9"?x.psa9:x.raw;return Number(v)>0});
+const currentValue=allValuesKnown?collectionItems.reduce((s,x)=>s+x.qty*((x.grade||"Raw")==="PSA 10"?x.psa10:(x.grade||"Raw")==="PSA 9"?x.psa9:x.raw),0):null;
+const unrealized=currentValue===null?null:currentValue-invested;
+[["Cards owned",qty.toLocaleString()],["Total invested",money(invested)],["Current collection value",currentValue===null?"Unavailable":money(currentValue)],["Unrealized profit / loss",unrealized===null?"Unavailable":money(unrealized)]].forEach(([label,value])=>{
 const box=node("div","","collection-total");box.append(node("label",label),node("strong",value));summary.append(box);
 });
 $("collectionCount").textContent=qty+" cards · "+collectionItems.length+" entries";
@@ -768,15 +772,47 @@ const nameCell=document.createElement("td"),name=node("strong",[item.year,item.n
 nameCell.append(name,node("div",[item.set,item.number,item.parallel].filter(Boolean).join(" · "),"small"));
 const grade=item.grade||"Raw";
 const currentPerCard=grade==="PSA 10"?item.psa10:grade==="PSA 9"?item.psa9:item.raw;
-const invested=item.qty*item.cost,currentValue=item.qty*currentPerCard,profit=currentValue-invested;
-tr.append(nameCell,node("td",grade),node("td",String(item.qty)),node("td",money(item.cost)),node("td",money(invested)),node("td",money(currentValue)));
-const pnl=node("td",money(profit));pnl.style.color=profit>=0?"var(--green)":"var(--red)";tr.append(pnl);
+const invested=item.qty*item.cost,currentValue=currentPerCard>0?item.qty*currentPerCard:null,profit=currentValue===null?null:currentValue-invested;
+tr.append(nameCell,node("td",grade),node("td",String(item.qty)),node("td",money(item.cost)),node("td",money(invested)),node("td",currentValue===null?"Unavailable":money(currentValue)));
+const pnl=node("td",profit===null?"Unavailable":money(profit));pnl.style.color=profit===null?"var(--muted)":profit>=0?"var(--green)":"var(--red)";tr.append(pnl);
 const actions=node("td","","collection-actions"),edit=node("button","Edit","secondary"),del=node("button","Delete","danger");
 edit.type="button";edit.onclick=()=>editCollectionItem(item.id);
 del.type="button";del.onclick=()=>deleteCollectionItem(item.id);
 actions.append(edit,del);tr.append(actions);tbody.append(tr);
 });
 table.append(tbody);wrap.append(table);listEl.append(wrap);
+}
+async function linkSelectedCardToCollection(card,cardId,parallelId){
+const name=first(card,["name","player_name"])||"";
+const year=first(card,["releaseYear","release_year","year"])||"";
+const set=first(card,["setName","set_name","releaseName","release_name","set"])||"";
+const number=first(card,["number","card_number","cardNumber"])||"";
+const parallel=parallelId?(card.parallels||[]).find(p=>first(p,["id","parallel_id","uuid"])===parallelId):null;
+const parallelName=parallel?first(parallel,["name","parallel_name"])||"": "";
+const existing=collectionItems.find(x=>String(x.name||"").toLowerCase()===String(name).toLowerCase()&&String(x.number||"").replace(/^#/,"")===String(number).replace(/^#/,"")&&String(x.set||"").toLowerCase().includes(String(set).toLowerCase()));
+let target=existing;
+if(!target){
+target={id:"card_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),name,year,set,number,parallel:parallelName,qty:1,grade:"Raw",cost:0,raw:0,psa9:0,psa10:0,notes:"",cardId,parallelId};
+collectionItems.push(target);
+}else{
+target.cardId=cardId;target.parallelId=parallelId||"";
+target.year=target.year||year;target.set=target.set||set;target.parallel=parallelName||target.parallel;
+}
+saveCollection();
+setStatus("Linked "+name+" to your collection. Loading its latest 90-day sales values...");
+try{
+const q=new URLSearchParams({period:"3m",listing_type:"auction"});if(parallelId)q.set("parallel_id",parallelId);
+const data=await api("/api/pricing/"+encodeURIComponent(cardId)+"?"+q);
+const raw=data.raw||data.data?.raw||[],rawItems=Array.isArray(raw)?raw:(raw.records||[]);
+const graded=gradeGroups(data);
+const prices={raw:median(rawItems.map(x=>x.price)),psa9:median(graded[9].map(x=>x.price)),psa10:median(graded[10].map(x=>x.price))};
+if(prices.raw!==null)target.raw=prices.raw;
+if(prices.psa9!==null)target.psa9=prices.psa9;
+if(prices.psa10!==null)target.psa10=prices.psa10;
+target.priceUpdatedAt=new Date().toISOString();
+saveCollection();
+setStatus("Collection linked. Current value uses the latest available 90-day median for the grade you own.");
+}catch(e){setStatus("Card linked, but latest sales values could not be loaded: "+e.message)}
 }
 function resetCollectionForm(){
 $("collectionForm").reset();$("colQty").value="1";$("colGrade").value="Raw";editingCollectionId=null;
