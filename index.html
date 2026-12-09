@@ -692,6 +692,21 @@ const gem=Math.max(0,Math.min(100,Number($("gem").value)||0))/100;
 const fee=Math.max(0,Math.min(100,Number($("fees").value)||0))/100;
 
 const cost=raw+grading;
+
+// Keep the calculator visually neutral until actual sale prices are entered.
+if(p10===0&&p9===0){
+$("profit").textContent="Enter sale prices";
+$("profit").style.color="var(--text)";
+$("calcDetails").textContent="Add PSA 9 and PSA 10 sale prices to calculate estimated profit.";
+$("maxRaw").textContent="—";
+$("maxRaw").className="";
+$("psa9Outcome").textContent="—";
+$("psa9Outcome").className="";
+$("expectedRoi").textContent="—";
+$("expectedRoi").className="";
+return;
+}
+
 const net10=p10*(1-fee)-cost;
 const net9=p9*(1-fee)-cost;
 const expected=gem*net10+(1-gem)*net9;
