@@ -457,6 +457,14 @@ const select=document.createElement("select"),base=document.createElement("optio
 base.value="";base.textContent="Base / all parallel sales";select.append(base);
 parallels.forEach(p=>{const o=document.createElement("option");o.value=p.id||"";o.textContent=(p.name||"Parallel")+(p.numberedTo?" /"+p.numberedTo:"");select.append(o)});
 select.value=initialParallelId||"";
+// Preview the selected version immediately. If CardSight has no image
+// for the parallel ID, fall back to the base card image.
+select.addEventListener("change",async()=>{
+const chosenParallelId=select.value;
+if(!chosenParallelId){await loadCardImage(id,img);return}
+const exactImage=await loadCardImage(chosenParallelId,img);
+if(!exactImage)await loadCardImage(id,img);
+});
 actions.append(select);
 const sales=node("button","Load 90-day auction sales","secondary");sales.onclick=()=>loadPricing(id,select.value,item);
 const pop=node("button","Load population","secondary");pop.onclick=()=>loadPopulation(id,item);
