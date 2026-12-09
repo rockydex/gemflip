@@ -455,16 +455,31 @@ makeField(grid,"Available parallels",parallels.length||c.parallelCount||"Not lis
 const actions=node("div","","actions");actions.append(node("label","Select parallel:"));
 const select=document.createElement("select"),base=document.createElement("option");
 base.value="";base.textContent="Base / all parallel sales";select.append(base);
-parallels.forEach(p=>{const o=document.createElement("option");o.value=p.id||"";o.textContent=(p.name||"Parallel")+(p.numberedTo?" /"+p.numberedTo:"");select.append(o)});
+parallels.forEach(p=>{
+const o=document.createElement("option");
+o.value=first(p,["id","parallel_id","uuid"])||"";
+o.textContent=(first(p,["name","parallel_name"])||"Parallel")+(first(p,["numberedTo","numbered_to","print_run"])?"/"+first(p,["numberedTo","numbered_to","print_run"]):"");
+select.append(o);
+});
 select.value=initialParallelId||"";
-// Preview the selected version immediately. If CardSight has no image
-// for the parallel ID, fall back to the base card image.
-select.addEventListener("change",async()=>{
+// CardSight images are keyed by CARD UUIDs, not parallel UUIDs.
+// Some parallel records include linked card UUIDs; use those when present.
+async function previewSelectedParallel(){
 const chosenParallelId=select.value;
 if(!chosenParallelId){await loadCardImage(id,img);return}
-const exactImage=await loadCardImage(chosenParallelId,img);
-if(!exactImage)await loadCardImage(id,img);
-});
+const parallel=parallels.find(p=>String(first(p,["id","parallel_id","uuid"]))===String(chosenParallelId));
+const linkedCards=parallel&&Array.isArray(parallel.cards)?parallel.cards:[];
+const linkedCardId=linkedCards.length?(
+typeof linkedCards[0]==="string"?linkedCards[0]:first(linkedCards[0],["id","card_id","uuid"])
+):"";
+if(linkedCardId){
+const hasImage=await loadCardImage(linkedCardId,img);
+if(hasImage)return;
+}
+await loadCardImage(id,img);
+}
+select.addEventListener("change",previewSelectedParallel);
+if(initialParallelId)previewSelectedParallel();
 actions.append(select);
 const sales=node("button","Load 90-day auction sales","secondary");sales.onclick=()=>loadPricing(id,select.value,item);
 const pop=node("button","Load population","secondary");pop.onclick=()=>loadPopulation(id,item);
