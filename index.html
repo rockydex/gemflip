@@ -306,7 +306,7 @@ parallels.forEach(p=>add(p));
 });
 suggestionCards=choices;
 if(!choices.length){suggestions.append(node("div","No matching cards found yet. Try a broader search.","suggest-empty"));suggestions.classList.add("open");return}
-choices.slice(0,30).forEach((choice,index)=>{
+choices.slice(0,100).forEach((choice,index)=>{
 const {card:c,id,parallel,parallelId}=choice;
 const name=first(c,["name","title","card_name","player_name"])||"Card record";
 const year=first(c,["releaseYear","release_year","year"]);
@@ -350,7 +350,27 @@ suggestions.replaceChildren(node("div","Searching cards...","suggest-loading"));
 try{
 const data=await api("/api/search?q="+encodeURIComponent(q)+"&take=30");
 if(requestId!==suggestionRequest)return;
-const cards=sortSearchResults(list(data),q);showSuggestions(cards,q,requestId);
+let cards=sortSearchResults(list(data),q);
+
+// A card-number search needs full card details: those contain the catalog's
+// actual parallel IDs and names. Broad player searches stay lightweight.
+const numberMatch=q.match(/(?:#|\\b)(\\d{1,5})(?:\\b)/);
+if(numberMatch){
+const requestedNumber=numberMatch[1];
+const matching=cards.filter(c=>String(first(c,["number","cardNumber","card_number"])||"")===requestedNumber);
+const expanded=await Promise.all(matching.map(async c=>{
+const id=first(c,["id","card_id","uuid"]);
+if(!id)return c;
+try{
+const detail=await api("/api/card/"+encodeURIComponent(id));
+return {...c,...getCard(detail)};
+}catch{return c}
+}));
+if(requestId!==suggestionRequest)return;
+const byId=new Map(expanded.map(c=>[String(first(c,["id","card_id","uuid"])),c]));
+cards=cards.map(c=>byId.get(String(first(c,["id","card_id","uuid"])))||c);
+}
+showSuggestions(cards,q,requestId);
 }catch(e){
 if(requestId!==suggestionRequest)return;
 suggestions.replaceChildren(node("div","Suggestions unavailable: "+e.message,"suggest-empty"));suggestions.classList.add("open");
