@@ -21,7 +21,7 @@ h1 span{color:#71a9ff}
 p{color:var(--muted)}
 .panel,.stat,.cardresult{background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .panel{padding:18px;margin-bottom:18px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1050px;margin:0 auto}
 .stat{padding:15px}
 .stat small,.stat label{display:block;color:var(--muted);font-size:11px}
 .stat strong{display:block;font-size:24px;margin:3px 0}
@@ -98,6 +98,22 @@ button:disabled{opacity:.5;cursor:wait}
 .calcmetric strong{display:block;font-size:20px;margin-top:4px;color:var(--text)}
 .calcmetric .negative{color:var(--red)}
 .calcmetric .positive{color:var(--green)}
+.collection-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.collection-form .field input{width:100%}
+.collection-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.collection-table-wrap{overflow-x:auto}
+.collection-table{width:100%;border-collapse:collapse;font-size:12px;min-width:850px}
+.collection-table th,.collection-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.collection-table th{color:var(--muted);font-weight:650}
+.collection-table td strong{color:var(--text)}
+.collection-actions{display:flex;gap:6px}
+.collection-actions button{padding:7px 9px;font-size:11px}
+.collection-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+.collection-total{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.collection-total label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
+.collection-total strong{display:block;font-size:20px;margin-top:4px}
+button.danger{background:#4a2632;border:1px solid #784050}
+@media(max-width:760px){.collection-form{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:var(--muted);font-size:11px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.population{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:repeat(2,1fr)}.nav{display:none}}
 @media(max-width:480px){.shell{padding:15px 10px}.prices,.calcgrid,.calcmetrics{grid-template-columns:1fr}.searchrow{flex-direction:column}.sale{grid-template-columns:1fr auto}.cardthumb{width:75px;height:105px}.suggest-img{width:48px;height:66px}}
@@ -107,7 +123,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <main class="shell">
 <header>
 <div class="brand">◆ Gem<span>Flip</span></div>
-<nav class="nav"><a href="#search">Live Search</a><a href="#watchlist">Watchlist</a><a href="#calculator">Grading Calculator</a></nav>
+<nav class="nav"><a href="#search">Live Search</a><a href="#watchlist">Watchlist</a><a href="#collection">My Collection</a><a href="#calculator">Grading Calculator</a></nav>
 <span class="small">SPORTS CARD MARKET INTELLIGENCE</span>
 </header>
 <section class="hero">
@@ -118,7 +134,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <div class="stat"><label>Sports supported</label><strong>4</strong><small>Baseball, basketball, football, soccer</small></div>
 <div class="stat"><label>Live catalog</label><strong>Connected</strong><small>CardSight</small></div>
 <div class="stat"><label>Sales history</label><strong>90 days</strong><small>When available</small></div>
-<div class="stat"><label>Pricing method</label><strong>Median</strong><small>Returned transaction records</small></div>
 </section>
 <section id="search">
 <div class="sectionhead"><h2>Universal Card Search</h2><span class="small">Live suggestions as you type</span></div>
@@ -140,6 +155,32 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:15px;color:v
 <tr><td style="padding:10px">Patrick Mahomes · 2017 Prizm #269</td><td>Football</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td style="padding:10px">Lionel Messi · 2014 Prizm World Cup</td><td>Soccer</td><td>—</td><td>—</td><td>—</td></tr>
 </tbody></table></div><p class="small">Search the live catalog for current provider records.</p></div>
+</section>
+<section id="collection">
+<div class="sectionhead"><h2>My Collection</h2><span class="small">Saved in this browser · Your entries stay private to this device</span></div>
+<div class="panel">
+<h3 id="collectionFormTitle">Add a card to your collection</h3>
+<form id="collectionForm">
+<div class="collection-form">
+<div class="field"><label>Player / card name *</label><input id="colName" required placeholder="e.g. Cooper Flagg"></div>
+<div class="field"><label>Year</label><input id="colYear" placeholder="e.g. 2025-26"></div>
+<div class="field"><label>Set / manufacturer</label><input id="colSet" placeholder="e.g. Topps Chrome"></div>
+<div class="field"><label>Card number</label><input id="colNumber" placeholder="e.g. #151"></div>
+<div class="field"><label>Parallel</label><input id="colParallel" placeholder="e.g. Aqua Refractor /199"></div>
+<div class="field"><label>Quantity</label><input id="colQty" type="number" min="1" step="1" value="1" required></div>
+<div class="field"><label>What you paid per card ($)</label><input id="colCost" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>Current raw value ($)</label><input id="colRaw" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>Current PSA 9 value ($)</label><input id="colPsa9" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>Current PSA 10 value ($)</label><input id="colPsa10" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>Notes (optional)</label><input id="colNotes" placeholder="Condition, grading status, etc."></div>
+</div>
+<div class="actions"><button id="collectionSave" type="submit">Add to collection</button><button id="collectionCancel" class="secondary" type="button" hidden>Cancel edit</button></div>
+<p class="small">Enter your own purchase cost and estimated sale values. These are your estimates, not live prices.</p>
+</form>
+<div class="collection-summary" id="collectionSummary"></div>
+<div class="sectionhead"><h3>Cards I own</h3><span class="small" id="collectionCount">0 cards</span></div>
+<div id="collectionList"></div>
+</div>
 </section>
 <section id="calculator">
 <div class="sectionhead"><h2>Grading Flip Calculator</h2><span class="small">Use prices from a selected card</span></div>
@@ -685,6 +726,91 @@ const roiEl=$("expectedRoi");
 roiEl.textContent=roi===null?"Unavailable":roi.toFixed(1)+"%";
 roiEl.className=roi===null?"":roi>=0?"positive":"negative";
 }
+
+
+/* PERSONAL COLLECTION — saved locally in this browser */
+const COLLECTION_KEY="gemflip_collection_v1";
+let collectionItems=[];
+let editingCollectionId=null;
+function loadCollection(){
+try{const saved=JSON.parse(localStorage.getItem(COLLECTION_KEY)||"[]");collectionItems=Array.isArray(saved)?saved:[]}
+catch(e){collectionItems=[]}
+renderCollection();
+}
+function saveCollection(){
+localStorage.setItem(COLLECTION_KEY,JSON.stringify(collectionItems));
+renderCollection();
+}
+function collectionValue(id){const v=Number($(id).value);return Number.isFinite(v)&&$(id).value!==""?Math.max(0,v):0}
+function renderCollection(){
+const listEl=$("collectionList"),summary=$("collectionSummary");
+if(!listEl||!summary)return;
+summary.replaceChildren();
+const qty=collectionItems.reduce((s,x)=>s+x.qty,0);
+const invested=collectionItems.reduce((s,x)=>s+x.qty*x.cost,0);
+const rawValue=collectionItems.reduce((s,x)=>s+x.qty*x.raw,0);
+const psa9Value=collectionItems.reduce((s,x)=>s+x.qty*x.psa9,0);
+const psa10Value=collectionItems.reduce((s,x)=>s+x.qty*x.psa10,0);
+[["Cards owned",qty.toLocaleString()],["Total invested",money(invested)],["Raw market value",money(rawValue)],["PSA 9 / PSA 10 value",money(psa9Value)+" / "+money(psa10Value)]].forEach(([label,value])=>{
+const box=node("div","","collection-total");box.append(node("label",label),node("strong",value));summary.append(box);
+});
+$("collectionCount").textContent=qty+" cards · "+collectionItems.length+" entries";
+listEl.replaceChildren();
+if(!collectionItems.length){listEl.append(node("div","Your collection is empty. Add your first card using the form above.","collection-empty"));return}
+const wrap=node("div","","collection-table-wrap"),table=node("table","","collection-table");
+const thead=document.createElement("thead"),hr=document.createElement("tr");
+["CARD","QTY","PAID / CARD","INVESTED","RAW VALUE","PSA 9","PSA 10","RAW P/L","ACTIONS"].forEach(t=>hr.append(node("th",t)));
+thead.append(hr);table.append(thead);
+const tbody=document.createElement("tbody");
+collectionItems.forEach(item=>{
+const tr=document.createElement("tr");
+const nameCell=document.createElement("td"),name=node("strong",[item.year,item.name].filter(Boolean).join(" · "));
+nameCell.append(name,node("div",[item.set,item.number,item.parallel].filter(Boolean).join(" · "),"small"));
+const invested=item.qty*item.cost,rawTotal=item.qty*item.raw,profit=rawTotal-invested;
+tr.append(nameCell,node("td",String(item.qty)),node("td",money(item.cost)),node("td",money(invested)),node("td",money(rawTotal)),node("td",money(item.psa9*item.qty)),node("td",money(item.psa10*item.qty)));
+const pnl=node("td",money(profit));pnl.style.color=profit>=0?"var(--green)":"var(--red)";tr.append(pnl);
+const actions=node("td","","collection-actions"),edit=node("button","Edit","secondary"),del=node("button","Delete","danger");
+edit.type="button";edit.onclick=()=>editCollectionItem(item.id);
+del.type="button";del.onclick=()=>deleteCollectionItem(item.id);
+actions.append(edit,del);tr.append(actions);tbody.append(tr);
+});
+table.append(tbody);wrap.append(table);listEl.append(wrap);
+}
+function resetCollectionForm(){
+$("collectionForm").reset();$("colQty").value="1";editingCollectionId=null;
+$("collectionFormTitle").textContent="Add a card to your collection";
+$("collectionSave").textContent="Add to collection";$("collectionCancel").hidden=true;
+}
+function editCollectionItem(id){
+const x=collectionItems.find(v=>v.id===id);if(!x)return;
+editingCollectionId=id;
+const fields={colName:x.name,colYear:x.year,colSet:x.set,colNumber:x.number,colParallel:x.parallel,colQty:x.qty,colCost:x.cost,colRaw:x.raw,colPsa9:x.psa9,colPsa10:x.psa10,colNotes:x.notes};
+Object.entries(fields).forEach(([key,value])=>$(key).value=value??"");
+$("collectionFormTitle").textContent="Edit collection card";
+$("collectionSave").textContent="Save changes";$("collectionCancel").hidden=false;
+$("collectionForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function deleteCollectionItem(id){
+const x=collectionItems.find(v=>v.id===id);if(!x)return;
+if(!confirm("Delete "+x.name+" from your collection?"))return;
+collectionItems=collectionItems.filter(v=>v.id!==id);saveCollection();
+if(editingCollectionId===id)resetCollectionForm();
+}
+$("collectionForm").addEventListener("submit",e=>{
+e.preventDefault();
+const name=$("colName").value.trim();if(!name)return;
+const item={
+id:editingCollectionId||("card_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)),
+name,year:$("colYear").value.trim(),set:$("colSet").value.trim(),number:$("colNumber").value.trim(),
+parallel:$("colParallel").value.trim(),qty:Math.max(1,Math.floor(collectionValue("colQty"))),
+cost:collectionValue("colCost"),raw:collectionValue("colRaw"),psa9:collectionValue("colPsa9"),
+psa10:collectionValue("colPsa10"),notes:$("colNotes").value.trim()
+};
+if(editingCollectionId){collectionItems=collectionItems.map(x=>x.id===editingCollectionId?item:x)}
+else collectionItems.push(item);
+saveCollection();resetCollectionForm();
+});
+$("collectionCancel").addEventListener("click",resetCollectionForm);
 
 /* INPUT EVENTS */
 $("query").addEventListener("input",onSearchInput);
