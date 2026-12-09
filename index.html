@@ -354,7 +354,7 @@ let cards=sortSearchResults(list(data),q);
 
 // A card-number search needs full card details: those contain the catalog's
 // actual parallel IDs and names. Broad player searches stay lightweight.
-const numberMatch=q.match(/(?:#|\\b)(\\d{1,5})(?:\\b)/);
+const numberMatch=q.match(/(?:#|\b)(\d{1,5})(?:\b)/);
 if(numberMatch){
 const requestedNumber=numberMatch[1];
 const matching=cards.filter(c=>String(first(c,["number","cardNumber","card_number"])||"")===requestedNumber);
